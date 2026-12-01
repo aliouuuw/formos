@@ -13,12 +13,9 @@ import { CORIS_BANK_BENIN_IPO_CAMPAIGN_ID } from '#/lib/campaigns'
 import {
   BENIN_ACCOUNT_OPTIONS,
   BENIN_AMOUNT_OPTIONS,
-  BENIN_CONSENT_LABEL,
   BENIN_FIELD_IDS,
   BENIN_IPO,
   PHONE_COUNTRY_CODES,
-  getBeninBanner,
-  getBeninIpoPhase,
   joinPhone,
 } from '#/lib/ipo-benin'
 import { getSessionId, rotateSessionId } from '#/lib/session-id'
@@ -81,7 +78,6 @@ function CallbackForm({
   const [loading, setLoading] = useState(false)
   const [done, setDone] = useState<string | null>(null)
   const [honeypot, setHoneypot] = useState('')
-  const [consent, setConsent] = useState(false)
   const startedRef = useRef(false)
 
   useEffect(() => {
@@ -103,7 +99,6 @@ function CallbackForm({
     if (!values.name.trim()) return setError('Prénom et nom: champ obligatoire')
     if (!values.phone.trim()) return setError('Téléphone: champ obligatoire')
     if (!values.account) return setError('Votre compte-titres: champ obligatoire')
-    if (!consent) return setError('Cochez la case des CGU pour envoyer votre demande.')
     setError(null)
     setLoading(true)
     try {
@@ -113,7 +108,6 @@ function CallbackForm({
         [BENIN_FIELD_IDS.name]: values.name.trim(),
         [BENIN_FIELD_IDS.phone]: joinPhone(values.code, values.phone),
         [BENIN_FIELD_IDS.account]: values.account,
-        [BENIN_FIELD_IDS.consent]: 'true',
       }
       if (values.email.trim()) answers[BENIN_FIELD_IDS.email] = values.email.trim()
       if (values.amount) answers[BENIN_FIELD_IDS.amount] = values.amount
@@ -271,24 +265,6 @@ function CallbackForm({
         </Select>
       </div>
 
-      <div className="flex items-start gap-3">
-        <input
-          type="checkbox"
-          id={BENIN_FIELD_IDS.consent}
-          required
-          checked={consent}
-          onChange={(e) => setConsent(e.target.checked)}
-          className="mt-0.5 size-4 shrink-0 accent-everest-green"
-        />
-        <div className="text-xs leading-5 text-text-secondary">
-          <label htmlFor={BENIN_FIELD_IDS.consent}>{BENIN_CONSENT_LABEL}</label>{' '}
-          {/* New tab so the half-filled form is not lost. */}
-          <a href="/cgu" target="_blank" rel="noopener" className="font-semibold underline">
-            Lire les CGU
-          </a>
-        </div>
-      </div>
-
       {error ? (
         <p role="alert" className="rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
           {error}
@@ -311,7 +287,6 @@ function CallbackForm({
 }
 
 export function IpoCorisBeninLanding() {
-  const phase = getBeninIpoPhase()
   const { data: contact } = useCampaignContact(CORIS_BANK_BENIN_IPO_CAMPAIGN_ID)
   const whatsappHref = contact?.whatsappUrl ?? undefined
   const formQuery = useQuery(orpc.forms.getBySlug.queryOptions({ input: { slug: BENIN_IPO.formSlug } }))
@@ -334,10 +309,6 @@ export function IpoCorisBeninLanding() {
 
   return (
     <div className="min-h-dvh bg-white text-night">
-      <p role="status" className="bg-everest-green px-4 py-2 text-center text-sm text-white">
-        {getBeninBanner(phase)}
-      </p>
-
       <header className="border-b border-everest-green/10 bg-white">
         <div className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-3 sm:px-6">
           <EverestLogo className="h-12 sm:h-14" />
@@ -518,35 +489,6 @@ export function IpoCorisBeninLanding() {
           </div>
         </section>
       </main>
-
-      <footer className="bg-everest-green text-white">
-        <div className="mx-auto flex max-w-6xl flex-col gap-4 px-4 py-8 pr-20 text-sm sm:flex-row sm:items-center sm:justify-between sm:px-6 sm:pr-24">
-          <div className="space-y-1">
-            <EverestLogo className="h-10" />
-            <p className="text-xs text-white/75">
-              EVEREST Finance, SGI agréée par l&apos;AMF-UMOA, n° SGI/2016-01. Note d&apos;information visée par
-              l&apos;AMF-UMOA (n° {BENIN_IPO.visa}).
-            </p>
-          </div>
-          <div className="flex gap-6">
-            <a href="/cgu" data-ui="button" className="text-white hover:text-gold">
-              CGU et données personnelles
-            </a>
-            {whatsappHref ? (
-              <a
-                data-ui="button"
-                href={whatsappHref}
-                target="_blank"
-                rel="noopener noreferrer"
-                onClick={() => track('whatsapp_click', 'footer')}
-                className="text-white hover:text-gold"
-              >
-                Contact
-              </a>
-            ) : null}
-          </div>
-        </div>
-      </footer>
 
       <FloatingWhatsAppButton href={whatsappHref} onTrackClick={() => track('whatsapp_click', 'floating')} />
     </div>

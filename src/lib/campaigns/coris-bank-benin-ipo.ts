@@ -13,7 +13,7 @@ export const corisBankBeninIpoCampaign: CampaignConfig = {
   name: 'IPO Coris Bank International Bénin',
   shortName: 'IPO Coris Bank Bénin',
   description: 'Offre publique de vente via Everest Finance: demandes de rappel par un conseiller.',
-  landingPath: '/coris-benin',
+  landingPath: '/',
   utmCampaign: 'ipo-coris-benin-decembre-2026',
   forms: [{ slug: 'ipo-coris-benin', intent: 'callback', intentLabel: 'Demande de rappel' }],
   agents: parseAgentNames(undefined, DEFAULT_CAMPAIGN_AGENTS.map((a) => a.label)),

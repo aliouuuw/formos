@@ -1,22 +1,18 @@
 import { createFileRoute } from '@tanstack/react-router'
 
-import { IpoBridgeBankLanding } from '#/components/ipo/ipo-bridge-bank-landing'
-import { IPO_CAMPAIGN } from '#/lib/ipo-campaign'
+import { IpoCorisBeninLanding } from '#/components/ipo/ipo-coris-benin-landing'
+import { BENIN_IPO } from '#/lib/ipo-benin'
 
 export const Route = createFileRoute('/')({
-  component: IpoHomePage,
+  component: IpoCorisBeninLanding,
   head: () => ({
     meta: [
-      { title: `IPO ${IPO_CAMPAIGN.bankShort} · ${IPO_CAMPAIGN.intermediary}` },
+      { title: `IPO Coris Bank Bénin · Everest Finance` },
       {
         name: 'description',
-        content: `Souscrivez à l'IPO ${IPO_CAMPAIGN.bankName} à ${IPO_CAMPAIGN.sharePriceFcfa.toLocaleString('fr-FR')} FCFA. Période : ${IPO_CAMPAIGN.subscriptionStart} au ${IPO_CAMPAIGN.subscriptionEnd}.`,
+        content: `Devenez actionnaire de ${BENIN_IPO.bankName} à ${BENIN_IPO.sharePriceFcfa.toLocaleString('fr-FR')} FCFA par action. Souscription du 7 au ${BENIN_IPO.subscriptionEnd} avec EVEREST Finance.`,
       },
       { name: 'theme-color', content: '#012d2a' },
     ],
   }),
 })
-
-function IpoHomePage() {
-  return <IpoBridgeBankLanding />
-}

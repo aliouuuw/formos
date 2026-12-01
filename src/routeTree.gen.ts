@@ -11,7 +11,6 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AdminRouteImport } from './routes/admin'
-import { Route as CguRouteImport } from './routes/cgu'
 import { Route as CorisBeninRouteImport } from './routes/coris-benin'
 import { Route as IpoBridgeBankRouteImport } from './routes/ipo-bridge-bank'
 import { Route as LoginRouteImport } from './routes/login'
@@ -37,11 +36,6 @@ const IndexRoute = IndexRouteImport.update({
 const AdminRoute = AdminRouteImport.update({
   id: '/admin',
   path: '/admin',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const CguRoute = CguRouteImport.update({
-  id: '/cgu',
-  path: '/cgu',
   getParentRoute: () => rootRouteImport,
 } as any)
 const CorisBeninRoute = CorisBeninRouteImport.update({
@@ -130,7 +124,6 @@ const AdminFormsFormIdSubmissionsSubmissionIdRoute =
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/admin': typeof AdminRouteWithChildren
-  '/cgu': typeof CguRoute
   '/coris-benin': typeof CorisBeninRoute
   '/ipo-bridge-bank': typeof IpoBridgeBankRoute
   '/login': typeof LoginRoute
@@ -150,7 +143,6 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
-  '/cgu': typeof CguRoute
   '/coris-benin': typeof CorisBeninRoute
   '/ipo-bridge-bank': typeof IpoBridgeBankRoute
   '/login': typeof LoginRoute
@@ -172,7 +164,6 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/admin': typeof AdminRouteWithChildren
-  '/cgu': typeof CguRoute
   '/coris-benin': typeof CorisBeninRoute
   '/ipo-bridge-bank': typeof IpoBridgeBankRoute
   '/login': typeof LoginRoute
@@ -195,7 +186,6 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/admin'
-    | '/cgu'
     | '/coris-benin'
     | '/ipo-bridge-bank'
     | '/login'
@@ -215,7 +205,6 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
-    | '/cgu'
     | '/coris-benin'
     | '/ipo-bridge-bank'
     | '/login'
@@ -236,7 +225,6 @@ export interface FileRouteTypes {
     | '__root__'
     | '/'
     | '/admin'
-    | '/cgu'
     | '/coris-benin'
     | '/ipo-bridge-bank'
     | '/login'
@@ -258,7 +246,6 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AdminRoute: typeof AdminRouteWithChildren
-  CguRoute: typeof CguRoute
   CorisBeninRoute: typeof CorisBeninRoute
   IpoBridgeBankRoute: typeof IpoBridgeBankRoute
   LoginRoute: typeof LoginRoute
@@ -283,13 +270,6 @@ declare module '@tanstack/react-router' {
       path: '/admin'
       fullPath: '/admin'
       preLoaderRoute: typeof AdminRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/cgu': {
-      id: '/cgu'
-      path: '/cgu'
-      fullPath: '/cgu'
-      preLoaderRoute: typeof CguRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/coris-benin': {
@@ -457,7 +437,6 @@ const AdminRouteWithChildren = AdminRoute._addFileChildren(AdminRouteChildren)
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AdminRoute: AdminRouteWithChildren,
-  CguRoute: CguRoute,
   CorisBeninRoute: CorisBeninRoute,
   IpoBridgeBankRoute: IpoBridgeBankRoute,
   LoginRoute: LoginRoute,

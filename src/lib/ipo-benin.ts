@@ -6,9 +6,6 @@ export const BENIN_IPO = {
   sharePriceFcfa: 4_700,
   staffSharePriceFcfa: 3_760,
   visa: 'OA/26-06',
-  subscriptionStartIso: '2026-12-07',
-  subscriptionEndIso: '2026-12-11',
-  subscriptionStart: '7 décembre 2026',
   subscriptionEnd: '11 décembre 2026',
   // Calendar 6.11 step 16, confirmed by the team (section 6.9.2 gives only an upper bound).
   listingExpected: '15 janv. 2027',
@@ -17,38 +14,12 @@ export const BENIN_IPO = {
   utmCampaign: 'ipo-coris-benin-decembre-2026',
 } as const
 
-export type BeninIpoPhase = 'teasing' | 'open' | 'closed'
-
-function utcDay(iso: string) {
-  const [y, m, d] = iso.split('-').map(Number)
-  return Date.UTC(y!, m! - 1, d!)
-}
-
-export function getBeninIpoPhase(now: Date = new Date()): BeninIpoPhase {
-  const today = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate())
-  if (today < utcDay(BENIN_IPO.subscriptionStartIso)) return 'teasing'
-  if (today > utcDay(BENIN_IPO.subscriptionEndIso)) return 'closed'
-  return 'open'
-}
-
-export function getBeninBanner(phase: BeninIpoPhase = getBeninIpoPhase()) {
-  switch (phase) {
-    case 'teasing':
-      return `Souscription du 7 au ${BENIN_IPO.subscriptionEnd}`
-    case 'open':
-      return `Souscription ouverte jusqu'au ${BENIN_IPO.subscriptionEnd}, clôture anticipée possible`
-    case 'closed':
-      return 'La période de souscription est terminée. Un conseiller reste disponible pour le suivi.'
-  }
-}
-
 export const BENIN_FIELD_IDS = {
   name: 'benin-field-name',
   phone: 'benin-field-phone',
   email: 'benin-field-email',
   account: 'benin-field-account',
   amount: 'benin-field-amount',
-  consent: 'benin-field-consent',
 } as const
 
 export const BENIN_ACCOUNT_OPTIONS = [
@@ -64,10 +35,7 @@ export const BENIN_AMOUNT_OPTIONS = [
   'Plus de 10 000 000 FCFA',
 ] as const
 
-export const BENIN_CONSENT_LABEL =
-  "J'accepte les CGU et j'autorise EVEREST Finance à accéder à mes données pour me recontacter."
-
-/** Stored in the DB by scripts/seed-benin-form.ts; the landing renders it inline. */
+/** Synced to the DB by scripts/seed-benin-form.ts; the landing renders it inline. */
 export function createBeninCallbackFormDefinition(): FormDefinition {
   return {
     pages: [
@@ -94,7 +62,6 @@ export function createBeninCallbackFormDefinition(): FormDefinition {
             options: [...BENIN_AMOUNT_OPTIONS],
             leadRole: 'amount_range',
           },
-          { id: BENIN_FIELD_IDS.consent, type: 'checkbox', label: BENIN_CONSENT_LABEL, required: true },
         ],
       },
     ],
