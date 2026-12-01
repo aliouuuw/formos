@@ -13,6 +13,7 @@ import { CORIS_BANK_BENIN_IPO_CAMPAIGN_ID } from '#/lib/campaigns'
 import {
   BENIN_ACCOUNT_OPTIONS,
   BENIN_AMOUNT_OPTIONS,
+  BENIN_CONSENT_LABEL,
   BENIN_FIELD_IDS,
   BENIN_IPO,
   PHONE_COUNTRY_CODES,
@@ -40,6 +41,10 @@ const FAQ = [
   {
     q: "Puis-je participer depuis l'étranger ?",
     a: "Oui. L'offre est ouverte aux personnes physiques et morales, résidentes ou non dans la zone UMOA. Il faut un compte-titres auprès d'un membre du syndicat de placement.",
+  },
+  {
+    q: 'Y a-t-il un montant minimum ?',
+    a: "Non, il n'y a pas de montant minimum. L'action coûte 4 700 FCFA.",
   },
   {
     q: 'Quels frais et documents prévoir ?',
@@ -76,6 +81,7 @@ function CallbackForm({
   const [loading, setLoading] = useState(false)
   const [done, setDone] = useState<string | null>(null)
   const [honeypot, setHoneypot] = useState('')
+  const [consent, setConsent] = useState(false)
   const startedRef = useRef(false)
 
   useEffect(() => {
@@ -97,6 +103,7 @@ function CallbackForm({
     if (!values.name.trim()) return setError('Prénom et nom: champ obligatoire')
     if (!values.phone.trim()) return setError('Téléphone: champ obligatoire')
     if (!values.account) return setError('Votre compte-titres: champ obligatoire')
+    if (!consent) return setError('Cochez la case des CGU pour envoyer votre demande.')
     setError(null)
     setLoading(true)
     try {
@@ -106,6 +113,7 @@ function CallbackForm({
         [BENIN_FIELD_IDS.name]: values.name.trim(),
         [BENIN_FIELD_IDS.phone]: joinPhone(values.code, values.phone),
         [BENIN_FIELD_IDS.account]: values.account,
+        [BENIN_FIELD_IDS.consent]: 'true',
       }
       if (values.email.trim()) answers[BENIN_FIELD_IDS.email] = values.email.trim()
       if (values.amount) answers[BENIN_FIELD_IDS.amount] = values.amount
@@ -259,6 +267,24 @@ function CallbackForm({
             ))}
           </SelectContent>
         </Select>
+      </div>
+
+      <div className="flex items-start gap-3">
+        <input
+          type="checkbox"
+          id={BENIN_FIELD_IDS.consent}
+          required
+          checked={consent}
+          onChange={(e) => setConsent(e.target.checked)}
+          className="mt-0.5 size-4 shrink-0 accent-everest-green"
+        />
+        <div className="text-xs leading-5 text-text-secondary">
+          <label htmlFor={BENIN_FIELD_IDS.consent}>{BENIN_CONSENT_LABEL}</label>{' '}
+          {/* New tab so the half-filled form is not lost. */}
+          <a href="/cgu" target="_blank" rel="noopener" className="font-semibold underline">
+            Lire les CGU
+          </a>
+        </div>
       </div>
 
       {error ? (
@@ -447,10 +473,10 @@ export function IpoCorisBeninLanding() {
             <div className="flex gap-4 rounded-xl bg-white p-5">
               <Shield className="mt-0.5 size-6 shrink-0 text-gold-cta" strokeWidth={1.5} aria-hidden />
               <div>
-                <h3 className="font-bold text-everest-green">Les risques à connaître</h3>
+                <h3 className="font-bold text-everest-green">Bon à savoir</h3>
                 <p className="mt-1 text-sm leading-6 text-text-secondary">
-                  Un investissement en actions comporte un risque de perte en capital. Les dividendes et la liquidité
-                  ne sont pas garantis.
+                  Comme tout placement en actions, la valeur des titres et les dividendes peuvent varier, et la
+                  revente peut prendre du temps. Votre conseiller vous aide à évaluer ces points.
                 </p>
               </div>
             </div>
@@ -500,18 +526,23 @@ export function IpoCorisBeninLanding() {
               l&apos;AMF-UMOA (n° {BENIN_IPO.visa}).
             </p>
           </div>
-          {whatsappHref ? (
-            <a
-              data-ui="button"
-              href={whatsappHref}
-              target="_blank"
-              rel="noopener noreferrer"
-              onClick={() => track('whatsapp_click', 'footer')}
-              className="hover:text-gold"
-            >
-              Contact
+          <div className="flex gap-6">
+            <a href="/cgu" data-ui="button" className="text-white hover:text-gold">
+              CGU et données personnelles
             </a>
-          ) : null}
+            {whatsappHref ? (
+              <a
+                data-ui="button"
+                href={whatsappHref}
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={() => track('whatsapp_click', 'footer')}
+                className="text-white hover:text-gold"
+              >
+                Contact
+              </a>
+            ) : null}
+          </div>
         </div>
       </footer>
 

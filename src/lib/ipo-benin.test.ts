@@ -21,12 +21,15 @@ describe('Bénin IPO', () => {
   it('accepts a minimal callback request and routes it to the Bénin campaign', () => {
     const definition = createBeninCallbackFormDefinition()
     const [name, phone, , account] = definition.pages[0]!.fields
-    const result = validateSubmissionAnswers(definition, {
+    const consent = definition.pages[0]!.fields.at(-1)!
+    const answers = {
       [name!.id]: 'Awa Diop',
       [phone!.id]: joinPhone('+229', '97 00 00 00'),
       [account!.id]: account!.options![0],
-    })
-    expect(result.ok).toBe(true)
+    }
+    expect(validateSubmissionAnswers(definition, { ...answers, [consent.id]: 'true' }).ok).toBe(true)
+    expect(validateSubmissionAnswers(definition, { ...answers, [consent.id]: 'false' }).ok).toBe(false)
+    expect(validateSubmissionAnswers(definition, answers).ok).toBe(false)
     expect(getCampaignByFormSlug(BENIN_IPO.formSlug)?.landingPath).toBe('/coris-benin')
   })
 })

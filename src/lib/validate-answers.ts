@@ -94,6 +94,11 @@ export function validateSubmissionAnswers(
 
     if (value.length === 0) continue
 
+    // A required checkbox is a consent: unticked does not count as answered.
+    if (field.type === 'checkbox' && field.required && value !== 'true') {
+      return { ok: false, message: `${field.label}: champ obligatoire` }
+    }
+
     const fieldError = validateFieldValue(field, value)
     if (fieldError) {
       return { ok: false, message: fieldError }

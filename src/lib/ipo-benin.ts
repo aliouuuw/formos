@@ -10,7 +10,7 @@ export const BENIN_IPO = {
   subscriptionEndIso: '2026-12-11',
   subscriptionStart: '7 décembre 2026',
   subscriptionEnd: '11 décembre 2026',
-  // Calendar 6.11 step 16. Section 6.9.2 says "at the latest 1 month after closing": to confirm.
+  // Calendar 6.11 step 16, confirmed by the team (section 6.9.2 gives only an upper bound).
   listingExpected: '15 janv. 2027',
   notePdfPath: '/campaign/note-information-opv-coris-bank-benin.pdf',
   formSlug: 'ipo-coris-benin',
@@ -48,6 +48,7 @@ export const BENIN_FIELD_IDS = {
   email: 'benin-field-email',
   account: 'benin-field-account',
   amount: 'benin-field-amount',
+  consent: 'benin-field-consent',
 } as const
 
 export const BENIN_ACCOUNT_OPTIONS = [
@@ -62,6 +63,9 @@ export const BENIN_AMOUNT_OPTIONS = [
   '2 000 000 à 10 000 000 FCFA',
   'Plus de 10 000 000 FCFA',
 ] as const
+
+export const BENIN_CONSENT_LABEL =
+  "J'accepte les CGU et j'autorise EVEREST Finance à accéder à mes données pour me recontacter."
 
 /** Stored in the DB by scripts/seed-benin-form.ts; the landing renders it inline. */
 export function createBeninCallbackFormDefinition(): FormDefinition {
@@ -90,6 +94,7 @@ export function createBeninCallbackFormDefinition(): FormDefinition {
             options: [...BENIN_AMOUNT_OPTIONS],
             leadRole: 'amount_range',
           },
+          { id: BENIN_FIELD_IDS.consent, type: 'checkbox', label: BENIN_CONSENT_LABEL, required: true },
         ],
       },
     ],
