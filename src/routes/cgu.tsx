@@ -34,7 +34,7 @@ function CguPage() {
   return (
     <div className="min-h-dvh bg-white">
       <header className="border-b border-everest-green/10">
-        <div className="mx-auto max-w-2xl px-4 py-3">
+        <div className="mx-auto flex max-w-2xl justify-center px-4 py-3">
           <a href="/coris-benin" data-ui="button" aria-label="Retour à l'offre">
             <EverestLogo className="h-12" />
           </a>
