@@ -18,7 +18,7 @@ import { useCampaignContact } from '#/hooks/use-campaign-contact'
 import { cn } from '#/lib/utils'
 import { orpc } from '#/orpc/client'
 
-function EverestLogo({ className }: { className?: string }) {
+export function EverestLogo({ className }: { className?: string }) {
   return (
     <img
       src="/logo-everest.png"
@@ -191,7 +191,7 @@ function GuidePdfLink({
 const FOOTER_SOCIAL_LINK_CLASS =
   'flex h-10 w-10 items-center justify-center rounded-full border border-white/35 text-white transition-colors hover:border-white/55 hover:bg-white/5'
 
-function FloatingWhatsAppButton({
+export function FloatingWhatsAppButton({
   href,
   onTrackClick,
   buttonRef,
