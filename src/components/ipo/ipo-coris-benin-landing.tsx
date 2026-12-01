@@ -196,18 +196,20 @@ function CallbackForm({
           Téléphone *
         </Label>
         <div className="flex gap-2">
-          <select
-            aria-label="Indicatif pays"
-            value={values.code}
-            onChange={(e) => set('code')(e.target.value)}
-            className="h-10 w-[5.5rem] shrink-0 rounded-xl border border-everest-green/15 bg-white px-2 text-sm text-night focus-visible:border-everest-green focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-everest-green/15"
-          >
-            {PHONE_COUNTRY_CODES.map((c) => (
-              <option key={c.code} value={c.code} title={c.label}>
-                {c.code}
-              </option>
-            ))}
-          </select>
+          <Select value={values.code} onValueChange={set('code')}>
+            <SelectTrigger aria-label="Indicatif pays" className="w-[6rem] shrink-0">
+              {/* Closed trigger shows the code only; the list adds the country. */}
+              <SelectValue>{values.code}</SelectValue>
+            </SelectTrigger>
+            <SelectContent position="popper" className="min-w-[15rem]">
+              {PHONE_COUNTRY_CODES.map((c) => (
+                <SelectItem key={c.code} value={c.code}>
+                  <span className="w-11 font-semibold tabular-nums">{c.code}</span>
+                  <span className="text-text-secondary">{c.label}</span>
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
           <Input
             id={BENIN_FIELD_IDS.phone}
             type="tel"
