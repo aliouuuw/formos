@@ -421,7 +421,7 @@ function FormEditorPage() {
               ) : published ? (
                 dirty ? (
                   <Button
-                    variant="default"
+                    variant="secondary"
                     size="sm"
                     onClick={() => toast.message("Enregistrez vos modifications avant d'ouvrir le formulaire en ligne.")}
                   >
@@ -430,7 +430,7 @@ function FormEditorPage() {
                   </Button>
                 ) : (
                   <Link to="/f/$slug" params={{ slug }} target="_blank">
-                    <Button variant="default" size="sm">
+                    <Button variant="secondary" size="sm">
                       Voir en ligne
                       <ArrowUpRight className="size-3.5" aria-hidden />
                     </Button>
@@ -523,7 +523,7 @@ function FormEditorPage() {
               <button
                 type="button"
                 onClick={() => switchMode(mode === 'builder' ? 'json' : 'builder')}
-                className="rounded-full border border-everest-green/12 bg-white px-3.5 py-1.5 font-mono text-xs text-everest-green/75 transition-colors hover:border-everest-green/30 hover:text-everest-green"
+                className="rounded-full border border-everest-green/12 bg-white px-3.5 py-1.5 text-xs font-medium text-everest-green/75 transition-colors hover:border-everest-green/30 hover:text-everest-green"
               >
                 {mode === 'builder' ? '{ } Modifier le JSON' : "← Retour à l'éditeur"}
               </button>

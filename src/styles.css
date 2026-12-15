@@ -457,6 +457,19 @@ pre code {
 }
 
 /*
+ * Admin labels follow HeroUI's label: sentence case, medium weight.
+ * The editor preview keeps the public form's labels (.admin-preview).
+ */
+.admin-ui .label:not(.admin-preview .label) {
+  font-size: 0.8125rem;
+  font-weight: 500;
+  line-height: 1.25rem;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--foreground);
+}
+
+/*
  * HeroUI Theme Customization — scoped to .admin-canvas (and admin portals)
  * @see https://heroui.com/docs/react/getting-started/theming
  */

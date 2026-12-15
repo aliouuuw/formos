@@ -9,6 +9,8 @@ import { Badge } from '#/components/ui/badge'
 import { Button } from '#/components/ui/button'
 import { Panel, PanelBody, PanelHeader } from '#/components/ui/panel'
 import { BULLETIN_FIELD_IDS, isBulletinFormSlug } from '#/lib/ipo-bulletin'
+import type { LeadStatus } from '#/lib/form-types'
+import { LEAD_STATUS_LABELS, LEAD_STATUS_VARIANT } from '#/lib/lead-status'
 import { orpc } from '#/orpc/client'
 
 export const Route = createFileRoute('/admin/forms/$formId_/submissions_/$submissionId')({
@@ -183,8 +185,8 @@ function SubmissionDetailPage() {
                 {lead.status ? (
                   <div className="flex items-center justify-between">
                     <span className="text-xs font-medium text-everest-green/65">Statut</span>
-                    <Badge variant="everest" className="normal-case tracking-normal">
-                      {lead.status}
+                    <Badge variant={LEAD_STATUS_VARIANT[lead.status as LeadStatus] ?? 'outline'}>
+                      {LEAD_STATUS_LABELS[lead.status as LeadStatus] ?? lead.status}
                     </Badge>
                   </div>
                 ) : null}

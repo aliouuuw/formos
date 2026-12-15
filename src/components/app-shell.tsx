@@ -71,7 +71,7 @@ function AdminShell({ pathname, children }: { pathname: string; children: React.
   const [mobileOpen, setMobileOpen] = useState(false)
 
   return (
-    <div className="admin-canvas flex min-h-dvh text-night">
+    <div className="admin-canvas admin-ui flex min-h-dvh text-night">
       <AdminSidebar
         pathname={pathname}
         scope={scope}

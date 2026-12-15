@@ -152,7 +152,7 @@ export function LeadDetailPanel({
 
   return (
     <Sheet open onOpenChange={(open) => !open && onClose()}>
-      <SheetContent side="right" className="flex w-full flex-col gap-0 overflow-hidden bg-[#f8f6f1] p-0 sm:max-w-xl">
+      <SheetContent side="right" className="admin-ui flex w-full flex-col gap-0 overflow-hidden bg-[#f8f6f1] p-0 sm:max-w-xl">
         <SheetHeader className="space-y-3 border-b border-everest-green/10 bg-white px-6 py-5 text-left">
           {lead ? (
             <>
@@ -244,6 +244,7 @@ export function LeadDetailPanel({
                       href={`https://wa.me/${whatsAppDigits(lead.phone)}`}
                       label="Ouvrir WhatsApp"
                       external
+                      primary
                     />
                   ) : null}
                   {lead.phone ? <ContactAction href={`tel:${lead.phone}`} label="Appeler" /> : null}
@@ -367,10 +368,13 @@ function ContactAction({
   href,
   label,
   external,
+  primary,
 }: {
   href: string
   label: string
   external?: boolean
+  /** One filled action per panel; the others stay outlined. */
+  primary?: boolean
 }) {
   return (
     <a
@@ -378,7 +382,7 @@ function ContactAction({
       href={href}
       target={external ? '_blank' : undefined}
       rel={external ? 'noopener noreferrer' : undefined}
-      className={buttonVariants({ variant: 'everest', size: 'sm' })}
+      className={buttonVariants({ variant: primary ? 'everest' : 'secondary', size: 'sm' })}
     >
       {label}
     </a>

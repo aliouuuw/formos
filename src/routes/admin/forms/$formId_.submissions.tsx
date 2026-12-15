@@ -122,7 +122,7 @@ function SubmissionsPage() {
                         to="/admin/forms/$formId/submissions/$submissionId"
                         params={{ formId, submissionId: sub.id }}
                       >
-                        <Button variant="everest" size="sm">
+                        <Button variant="secondary" size="sm">
                           Voir
                         </Button>
                       </Link>

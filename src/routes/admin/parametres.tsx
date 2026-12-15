@@ -162,15 +162,16 @@ function ParametresPage() {
                   Liste proposée lors de l&apos;assignation des leads dans le pipeline.
                 </p>
               </div>
-              <ul className="space-y-3">
+              <p id="agents-label" className="label">
+                Nom complet
+              </p>
+              <ul className="-mt-2 space-y-2" aria-labelledby="agents-label">
                 {agents.map((agent, index) => (
                   <li key={index} className="flex flex-wrap items-end gap-3">
-                    <div className="min-w-[min(100%,16rem)] flex-1 space-y-1.5">
-                      <Label htmlFor={`agent-${index}`} className="text-xs text-everest-green/70">
-                        Nom complet
-                      </Label>
+                    <div className="min-w-[min(100%,16rem)] flex-1">
                       <Input
                         id={`agent-${index}`}
+                        aria-label={`Nom complet, agent ${index + 1}`}
                         value={agent.label}
                         onChange={(e) => updateAgentLabel(index, e.target.value)}
                         placeholder="Prénom Nom"
