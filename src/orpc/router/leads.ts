@@ -114,7 +114,7 @@ function buildAgedOnlyCondition(): SQL {
       eq(leads.status, 'new'),
       sql`${leads.createdAt} < NOW() - (
         COALESCE(
-          (SELECT new_lead_deadline_hours FROM campaign_settings WHERE campaign_id = ${leads.campaignId}),
+          (SELECT cs.new_lead_deadline_hours FROM campaign_settings cs WHERE cs.campaign_id = "leads"."campaign_id"),
           ${NEW_LEAD_SLA_HOURS}
         ) * INTERVAL '1 hour'
       )`,
@@ -123,7 +123,7 @@ function buildAgedOnlyCondition(): SQL {
       eq(leads.status, 'contacted'),
       sql`${leads.updatedAt} < NOW() - (
         COALESCE(
-          (SELECT contacted_lead_deadline_hours FROM campaign_settings WHERE campaign_id = ${leads.campaignId}),
+          (SELECT cs.contacted_lead_deadline_hours FROM campaign_settings cs WHERE cs.campaign_id = "leads"."campaign_id"),
           ${CONTACTED_LEAD_SLA_HOURS}
         ) * INTERVAL '1 hour'
       )`,
