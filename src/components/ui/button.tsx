@@ -18,26 +18,19 @@ import { cn } from '#/lib/utils'
  * | destructive  | Irreversible                 | Supprimer                            |
  */
 export const buttonVariants = cva(
-  'group inline-flex items-center justify-center gap-2 whitespace-nowrap text-sm font-medium tracking-wide no-underline transition-colors duration-200 ease-[cubic-bezier(0.32,0.72,0,1)] disabled:pointer-events-none disabled:opacity-50 focus-visible:outline-none active:scale-[0.985]',
+  // HeroUI `button` gives structure and states; `button--<variant>` sets the Everest tokens (styles.css).
+  'button group gap-2 rounded-full tracking-wide no-underline duration-200 ease-[cubic-bezier(0.32,0.72,0,1)] focus-visible:outline-none active:scale-[0.985]',
   {
     variants: {
       variant: {
-        default:
-          'ipo-cta-gold rounded-full text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.22),0_2px_8px_-2px_rgba(182,138,62,0.36)] hover:text-white focus-visible:text-white focus-visible:shadow-[0_0_0_3px_var(--jaune-or-20),0_0_0_1px_var(--gold-cta)]',
-        everest:
-          'rounded-full bg-everest-green text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.12),0_2px_8px_-2px_rgba(14,40,38,0.3)] hover:bg-[var(--everest-cta-hover)] hover:text-white focus-visible:text-white focus-visible:shadow-[0_0_0_3px_var(--everest-green-10),0_0_0_1px_var(--everest-green)]',
-        mauve:
-          'rounded-full bg-mauve text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.12),0_2px_8px_-2px_rgba(70,29,76,0.28)] hover:bg-[#3a183f] hover:text-white focus-visible:text-white focus-visible:shadow-[0_0_0_3px_var(--mauve-10),0_0_0_1px_var(--mauve)]',
-        secondary:
-          'rounded-full border border-everest-green/15 bg-white text-everest-green shadow-[inset_0_1px_0_rgba(255,255,255,0.9),0_1px_2px_rgba(1,45,42,0.05)] hover:border-everest-green/35 hover:bg-everest-green/[0.04] hover:text-everest-green focus-visible:text-everest-green focus-visible:shadow-[0_0_0_3px_var(--everest-green-10),0_0_0_1px_var(--everest-green)]',
-        outline:
-          'rounded-full border border-everest-green/15 bg-white/70 text-everest-green/80 hover:border-everest-green/35 hover:bg-everest-green/[0.04] hover:text-everest-green focus-visible:text-everest-green focus-visible:shadow-[0_0_0_3px_var(--everest-green-10)]',
-        ghost:
-          'rounded-full text-everest-green/70 hover:bg-everest-green/[0.06] hover:text-everest-green focus-visible:text-everest-green',
-        'ghost-light':
-          'rounded-full text-white hover:border-white/55 hover:bg-white/10 hover:text-white focus-visible:text-white',
-        destructive:
-          'rounded-full bg-destructive text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.12)] hover:bg-destructive/90 hover:text-white focus-visible:text-white',
+        default: 'button--gold',
+        everest: 'button--everest',
+        mauve: 'button--mauve',
+        secondary: 'button--everest-outline',
+        outline: 'button--everest-quiet',
+        ghost: 'button--everest-ghost',
+        'ghost-light': 'button--on-dark',
+        destructive: 'button--danger',
       },
       size: {
         default: 'h-10 px-5 py-2',

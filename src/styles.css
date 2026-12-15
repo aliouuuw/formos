@@ -311,6 +311,113 @@ pre code {
 }
 
 /*
+ * Everest button system on HeroUI's `.button` (structure, states, press).
+ * Each modifier only sets HeroUI's --button-* tokens plus the Everest lip and shadow.
+ */
+@layer components {
+.button svg:not([data-slot='spinner'] svg, [data-slot='link-icon'] svg) {
+  /* Icons keep their own size (Icon size prop), not HeroUI's size-4/5 and -mx-0.5 */
+  width: revert-layer;
+  height: revert-layer;
+  margin: 0;
+}
+
+.button:disabled,
+.button[aria-disabled='true'] {
+  pointer-events: none;
+}
+
+.button--everest {
+  --button-bg: var(--everest-green);
+  --button-bg-hover: var(--everest-cta-hover);
+  --button-fg: var(--pure-white);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 2px 8px -2px rgba(14, 40, 38, 0.3);
+}
+
+.button--everest:focus-visible {
+  box-shadow: 0 0 0 3px var(--everest-green-10), 0 0 0 1px var(--everest-green);
+}
+
+.button--gold {
+  --button-fg: var(--pure-white);
+  background-image: linear-gradient(165deg, #d9ad4f 0%, #cb9824 50%, #b88928 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 2px 8px -2px rgba(182, 138, 62, 0.36);
+}
+
+.button--gold:hover {
+  background-image: linear-gradient(165deg, #e2b85a 0%, #d4a035 48%, #c4942e 100%);
+}
+
+.button--gold:focus-visible {
+  box-shadow: 0 0 0 3px var(--jaune-or-20), 0 0 0 1px var(--gold-cta);
+}
+
+.button--mauve {
+  --button-bg: var(--mauve);
+  --button-bg-hover: #3a183f;
+  --button-fg: var(--pure-white);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12), 0 2px 8px -2px rgba(70, 29, 76, 0.28);
+}
+
+.button--mauve:focus-visible {
+  box-shadow: 0 0 0 3px var(--mauve-10), 0 0 0 1px var(--mauve);
+}
+
+.button--everest-outline,
+.button--everest-quiet {
+  --button-bg-hover: rgba(14, 40, 38, 0.04);
+  border: 1px solid rgba(14, 40, 38, 0.15);
+}
+
+.button--everest-outline {
+  --button-bg: var(--pure-white);
+  --button-fg: var(--everest-green);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 1px 2px rgba(1, 45, 42, 0.05);
+}
+
+.button--everest-quiet {
+  --button-bg: rgba(255, 255, 255, 0.7);
+  --button-fg: var(--everest-green-80);
+}
+
+.button--everest-outline:hover,
+.button--everest-quiet:hover {
+  --button-fg: var(--everest-green);
+  border-color: rgba(14, 40, 38, 0.35);
+}
+
+.button--everest-outline:focus-visible,
+.button--everest-quiet:focus-visible,
+.button--everest-ghost:focus-visible {
+  --button-fg: var(--everest-green);
+  box-shadow: 0 0 0 3px var(--everest-green-10), 0 0 0 1px var(--everest-green);
+}
+
+.button--everest-ghost {
+  --button-bg: transparent;
+  --button-bg-hover: rgba(14, 40, 38, 0.06);
+  --button-fg: var(--everest-green-80);
+}
+
+.button--everest-ghost:hover {
+  --button-fg: var(--everest-green);
+}
+
+.button--on-dark {
+  --button-bg: transparent;
+  --button-bg-hover: rgba(255, 255, 255, 0.1);
+  --button-fg: var(--pure-white);
+}
+
+.button--danger {
+  --button-bg: var(--destructive);
+  --button-bg-hover: color-mix(in srgb, var(--destructive) 90%, transparent);
+  --button-fg: var(--pure-white);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12);
+}
+}
+
+/*
  * HeroUI Theme Customization — scoped to .admin-canvas (and admin portals)
  * @see https://heroui.com/docs/react/getting-started/theming
  */
