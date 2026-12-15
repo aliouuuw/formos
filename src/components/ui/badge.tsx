@@ -2,18 +2,19 @@ import { cva, type VariantProps } from 'class-variance-authority'
 
 import { cn } from '#/lib/utils'
 
+// HeroUI `chip` base; `chip--ev-<tone>` sets --chip-bg / --chip-fg and the hairline border (styles.css).
 const badgeVariants = cva(
-  'inline-flex items-center rounded-full border px-2.5 py-0.5 text-[11px] font-medium tracking-normal transition-colors',
+  'chip rounded-full border px-2.5 py-0.5 text-[11px] leading-[inherit] font-medium tracking-normal transition-colors',
   {
     variants: {
       variant: {
-        default: 'border-[#b68a3e]/30 bg-[#b68a3e]/12 text-[#8d6827]',
-        mauve: 'border-[var(--danger)]/25 bg-[var(--danger)]/10 text-[var(--danger)]',
-        everest: 'border-[var(--border)] bg-[var(--default)] text-[var(--default-foreground)]',
-        secondary: 'border-transparent bg-[var(--default)] text-[var(--muted)]',
-        outline: 'border-[var(--border)] bg-[var(--surface)] text-[var(--muted)]',
-        success: 'border-[#0e2826]/20 bg-[#0e2826]/10 text-[#0e2826]',
-        warning: 'border-[#b68a3e]/30 bg-[#b68a3e]/12 text-[#8d6827]',
+        default: 'chip--ev-gold',
+        mauve: 'chip--ev-danger',
+        everest: 'chip--ev-neutral',
+        secondary: 'chip--ev-muted',
+        outline: 'chip--ev-outline',
+        success: 'chip--ev-success',
+        warning: 'chip--ev-gold',
       },
     },
     defaultVariants: {

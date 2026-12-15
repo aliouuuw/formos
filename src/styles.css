@@ -417,6 +417,45 @@ pre code {
 }
 }
 
+/* Everest chip tones on HeroUI's `.chip` (Badge primitive) */
+@layer components {
+  .chip--ev-gold {
+    --chip-bg: rgba(182, 138, 62, 0.12);
+    --chip-fg: #8d6827;
+    border-color: rgba(182, 138, 62, 0.3);
+  }
+
+  .chip--ev-danger {
+    --chip-bg: color-mix(in srgb, var(--danger) 10%, transparent);
+    --chip-fg: var(--danger);
+    border-color: color-mix(in srgb, var(--danger) 25%, transparent);
+  }
+
+  .chip--ev-neutral {
+    --chip-bg: var(--default);
+    --chip-fg: var(--default-foreground);
+    border-color: var(--border);
+  }
+
+  .chip--ev-muted {
+    --chip-bg: var(--default);
+    --chip-fg: var(--muted);
+    border-color: transparent;
+  }
+
+  .chip--ev-outline {
+    --chip-bg: var(--surface);
+    --chip-fg: var(--muted);
+    border-color: var(--border);
+  }
+
+  .chip--ev-success {
+    --chip-bg: rgba(14, 40, 38, 0.1);
+    --chip-fg: #0e2826;
+    border-color: rgba(14, 40, 38, 0.2);
+  }
+}
+
 /*
  * HeroUI Theme Customization — scoped to .admin-canvas (and admin portals)
  * @see https://heroui.com/docs/react/getting-started/theming

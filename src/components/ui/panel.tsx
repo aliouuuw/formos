@@ -16,7 +16,7 @@ export function Panel({
   return (
     <div
       className={cn(
-        'overflow-hidden rounded-[var(--radius)] border border-[var(--border)] bg-[var(--surface)] text-[var(--surface-foreground)]',
+        'surface surface--default overflow-hidden rounded-[var(--radius)] border border-[var(--border)] bg-[var(--surface)] text-[var(--surface-foreground)]',
         hoverable && 'transition-colors duration-150 hover:border-[var(--foreground)]/25',
         className,
       )}
