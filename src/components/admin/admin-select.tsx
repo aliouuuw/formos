@@ -17,6 +17,9 @@ export function AdminSelect({
   placeholder,
   triggerClassName,
   size = 'sm',
+  disabled,
+  id,
+  'aria-label': ariaLabel,
 }: {
   value: string
   onValueChange: (value: string) => void
@@ -24,17 +27,21 @@ export function AdminSelect({
   placeholder?: string
   triggerClassName?: string
   size?: 'sm' | 'default'
+  disabled?: boolean
+  id?: string
+  'aria-label'?: string
 }) {
   const normalized = value || ADMIN_SELECT_EMPTY
 
   return (
     <Select
       value={normalized}
+      disabled={disabled}
       onValueChange={(next) =>
         onValueChange(next === ADMIN_SELECT_EMPTY ? '' : next)
       }
     >
-      <SelectTrigger size={size} className={cn('min-w-[8.5rem]', triggerClassName)}>
+      <SelectTrigger id={id} aria-label={ariaLabel} size={size} className={cn('min-w-[8.5rem]', triggerClassName)}>
         <SelectValue placeholder={placeholder} />
       </SelectTrigger>
       <SelectContent>

@@ -1,19 +1,31 @@
-import { createFileRoute, Link } from '@tanstack/react-router'
+import { Add01Icon, Delete02Icon } from '@hugeicons/core-free-icons'
+import { createFileRoute } from '@tanstack/react-router'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { Plus, Trash2 } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { toast } from 'sonner'
 
 import { PageHeader } from '#/components/page-header'
-import { Button } from '#/components/ui/button'
-import { Input } from '#/components/ui/input'
-import { Label } from '#/components/ui/label'
-import { Panel, PanelBody, PanelHeader } from '#/components/ui/panel'
+import {
+  Button,
+  Icon,
+  Input,
+  Label,
+  Panel,
+  PanelBody,
+  PanelHeader,
+} from '#/components/ui'
 import { slugifyAgent } from '#/lib/campaigns/agents'
 import { leadAgingRules } from '#/lib/lead-admin'
 import { orpc } from '#/orpc/client'
 
+type ParametresSearch = {
+  campaign?: string
+}
+
 export const Route = createFileRoute('/admin/parametres')({
+  validateSearch: (search: Record<string, unknown>): ParametresSearch => ({
+    campaign: typeof search.campaign === 'string' && search.campaign ? search.campaign : undefined,
+  }),
   component: ParametresPage,
 })
 
@@ -21,11 +33,14 @@ type AgentRow = { id: string; label: string }
 
 function ParametresPage() {
   const queryClient = useQueryClient()
+  const search = Route.useSearch()
   const campaignsQuery = useQuery(orpc.campaigns.list.queryOptions({ input: undefined }))
-  const [activeId, setActiveId] = useState<string | null>(null)
 
   const campaigns = campaignsQuery.data ?? []
-  const selectedId = activeId ?? campaigns[0]?.id ?? null
+  const selectedCampaign =
+    (search.campaign ? campaigns.find((c) => c.id === search.campaign) : undefined) ??
+    campaigns[0]
+  const selectedId = selectedCampaign?.id ?? null
 
   const settingsQuery = useQuery({
     ...orpc.campaigns.getSettings.queryOptions({
@@ -90,17 +105,17 @@ function ParametresPage() {
       return
     }
     if (whatsapp && !/^\d{8,15}$/.test(whatsapp)) {
-      toast.error('WhatsApp : 8 à 15 chiffres, format international sans +')
+      toast.error('WhatsApp: 8 à 15 chiffres, format international sans +')
       return
     }
     const newHours = Number.parseInt(newLeadDeadlineHours, 10)
     const contactedHours = Number.parseInt(contactedLeadDeadlineHours, 10)
     if (!Number.isFinite(newHours) || newHours < 1 || newHours > 720) {
-      toast.error('Premier contact : saisissez un délai entre 1 et 720 heures')
+      toast.error('Premier contact: saisissez un délai entre 1 et 720 heures')
       return
     }
     if (!Number.isFinite(contactedHours) || contactedHours < 1 || contactedHours > 720) {
-      toast.error('Relance : saisissez un délai entre 1 et 720 heures')
+      toast.error('Relance: saisissez un délai entre 1 et 720 heures')
       return
     }
     saveMutation.mutate({
@@ -116,43 +131,22 @@ function ParametresPage() {
   }
 
   return (
-    <div className="space-y-10">
+    <div className="space-y-6">
       <PageHeader
-        kicker="Administration"
         title="Paramètres"
-        description="Agents, délais de relance, WhatsApp et données opérationnelles par campagne."
-        actions={
-          <Link to="/admin/campaigns">
-            <Button variant="everest" size="sm">
-              Voir les campagnes
-            </Button>
-          </Link>
-        }
+        description="Agents, délais de relance et WhatsApp de la campagne."
       />
 
-      {campaigns.length > 1 ? (
-        <div className="flex flex-wrap gap-2">
-          {campaigns.map((c) => (
-            <Button
-              key={c.id}
-              size="sm"
-              variant={selectedId === c.id ? 'mauve' : 'secondary'}
-              onClick={() => setActiveId(c.id)}
-            >
-              {c.shortName}
-            </Button>
-          ))}
-        </div>
-      ) : null}
-
       {settingsQuery.isLoading ? (
-        <p className="text-sm text-night-60">Chargement…</p>
+        <Panel>
+          <PanelBody className="py-10 text-sm text-text-secondary">Chargement…</PanelBody>
+        </Panel>
       ) : null}
 
       {settingsQuery.data ? (
         <Panel>
           <PanelHeader>
-            <h2 className="text-lg font-semibold tracking-[-0.02em] text-night-80">
+            <h2 className="text-lg font-semibold tracking-[-0.02em] text-everest-green">
               {settingsQuery.data.campaignName}
             </h2>
             <p className="mt-1 text-sm text-text-secondary">
@@ -160,7 +154,7 @@ function ParametresPage() {
               Délais dépassés » et les liens WhatsApp publics.
             </p>
           </PanelHeader>
-          <PanelBody className="space-y-10">
+          <PanelBody className="space-y-8">
             <section className="space-y-4">
               <div>
                 <h3 className="text-sm font-semibold text-night-80">Agents / conseillers</h3>
@@ -172,7 +166,7 @@ function ParametresPage() {
                 {agents.map((agent, index) => (
                   <li key={index} className="flex flex-wrap items-end gap-3">
                     <div className="min-w-[min(100%,16rem)] flex-1 space-y-1.5">
-                      <Label htmlFor={`agent-${index}`} className="text-xs text-text-label">
+                      <Label htmlFor={`agent-${index}`} className="text-xs text-everest-green/70">
                         Nom complet
                       </Label>
                       <Input
@@ -186,24 +180,24 @@ function ParametresPage() {
                       <Button
                         type="button"
                         variant="ghost"
-                        size="sm"
-                        className="text-night-60 hover:text-red-600"
+                        size="icon"
+                        className="text-night-60 hover:text-destructive"
                         onClick={() => removeAgent(index)}
                         aria-label="Supprimer l'agent"
                       >
-                        <Trash2 size={16} />
+                        <Icon icon={Delete02Icon} size={15} />
                       </Button>
                     ) : null}
                   </li>
                 ))}
               </ul>
-              <Button type="button" variant="everest" size="sm" onClick={addAgent}>
-                <Plus size={16} className="mr-1.5" />
+              <Button type="button" variant="secondary" size="sm" onClick={addAgent}>
+                <Icon icon={Add01Icon} size={15} />
                 Ajouter un agent
               </Button>
             </section>
 
-            <section className="space-y-4 border-t border-mauve/10 pt-8">
+            <section className="space-y-4 border-t border-everest-green/[0.08] pt-7">
               <div>
                 <h3 className="text-sm font-semibold text-night-80">Délais de relance</h3>
                 <p className="mt-1 text-sm text-text-secondary">
@@ -214,7 +208,7 @@ function ParametresPage() {
               </div>
               <div className="grid gap-4 sm:grid-cols-2">
                 <div className="space-y-1.5">
-                  <Label htmlFor="new-deadline" className="text-xs text-text-label">
+                  <Label htmlFor="new-deadline" className="text-xs text-everest-green/70">
                     Premier contact (Nouveau)
                   </Label>
                   <div className="flex items-center gap-2">
@@ -235,7 +229,7 @@ function ParametresPage() {
                   </p>
                 </div>
                 <div className="space-y-1.5">
-                  <Label htmlFor="contacted-deadline" className="text-xs text-text-label">
+                  <Label htmlFor="contacted-deadline" className="text-xs text-everest-green/70">
                     Relance (Contacté)
                   </Label>
                   <div className="flex items-center gap-2">
@@ -260,7 +254,7 @@ function ParametresPage() {
               </div>
             </section>
 
-            <section className="space-y-4 border-t border-mauve/10 pt-8">
+            <section className="space-y-4 border-t border-everest-green/[0.08] pt-7">
               <div>
                 <h3 className="text-sm font-semibold text-night-80">WhatsApp Business</h3>
                 <p className="mt-1 text-sm text-text-secondary">
@@ -269,7 +263,7 @@ function ParametresPage() {
                 </p>
               </div>
               <div className="max-w-md space-y-1.5">
-                <Label htmlFor="whatsapp" className="text-xs text-text-label">
+                <Label htmlFor="whatsapp" className="text-xs text-everest-green/70">
                   Numéro
                 </Label>
                 <Input
@@ -282,18 +276,17 @@ function ParametresPage() {
               </div>
             </section>
 
-            <div className="flex flex-wrap items-center gap-3 border-t border-mauve/10 pt-6">
+            <div className="flex flex-wrap items-center gap-3 border-t border-everest-green/[0.08] pt-6">
               <Button
-                variant="mauve"
+                variant="everest"
                 onClick={handleSave}
                 disabled={saveMutation.isPending}
-                showArrow
               >
                 {saveMutation.isPending ? 'Enregistrement…' : 'Enregistrer'}
               </Button>
               {settingsQuery.data.updatedAt ? (
                 <p className="text-xs text-text-secondary">
-                  Dernière mise à jour :{' '}
+                  Dernière mise à jour:{' '}
                   {new Date(settingsQuery.data.updatedAt).toLocaleString('fr-FR')}
                 </p>
               ) : null}
@@ -302,7 +295,7 @@ function ParametresPage() {
         </Panel>
       ) : null}
 
-      {!settingsQuery.isLoading && campaigns.length === 0 ? (
+      {!campaignsQuery.isLoading && campaigns.length === 0 ? (
         <Panel>
           <PanelBody className="text-sm text-text-secondary">
             Aucune campagne configurée dans le registre applicatif.

@@ -1,241 +1,334 @@
 'use client'
 
-import { Link } from '@tanstack/react-router'
-import { PanelLeft, PanelLeftClose } from 'lucide-react'
 import {
-  createContext,
-  useCallback,
-  useContext,
-  useEffect,
-  useMemo,
-  useState,
-  type ReactNode,
-} from 'react'
+  Menu01Icon,
+  Note01Icon,
+  Settings02Icon,
+  SidebarLeftIcon,
+  UserGroupIcon,
+} from '@hugeicons/core-free-icons'
+import { Link, useNavigate, useRouterState } from '@tanstack/react-router'
+import { useQuery } from '@tanstack/react-query'
+import { useEffect, useState } from 'react'
 
+import { CampaignSwitcher, type SwitcherCampaign } from '#/components/admin/campaign-switcher'
 import BetterAuthHeader from '#/integrations/better-auth/header-user'
-import { Button } from '#/components/ui/button'
-import {
-  Sheet,
-  SheetContent,
-  SheetDescription,
-  SheetHeader,
-  SheetTitle,
-} from '#/components/ui/sheet'
+import { Icon } from '#/components/ui'
+import { Sheet, SheetContent, SheetDescription, SheetTitle } from '#/components/ui/sheet'
 import { cn } from '#/lib/utils'
+import { orpc } from '#/orpc/client'
 
-const STORAGE_KEY = 'formos-admin-sidebar-collapsed'
-export const ADMIN_SIDEBAR_WIDTH = '17rem'
+const CAMPAIGN_KEY = 'formos-campaign'
+const COLLAPSED_KEY = 'formos-rail-collapsed'
 
-export const adminNavLinks = [
-  { to: '/admin' as const, label: 'Formulaires', match: '/admin' },
-  { to: '/admin/leads' as const, label: 'Leads', match: '/admin/leads' },
-  { to: '/admin/campaigns' as const, label: 'Campagnes', match: '/admin/campaigns' },
-  { to: '/admin/parametres' as const, label: 'Paramètres', match: '/admin/parametres' },
-]
+const isFormsIndex = (pathname: string) => pathname === '/admin' || pathname === '/admin/'
+const isFormsPath = (pathname: string) => isFormsIndex(pathname) || pathname.startsWith('/admin/forms/')
+/** Pages whose content is filtered by `?campaign=`. They always carry one. */
+const needsCampaign = (pathname: string) =>
+  isFormsIndex(pathname) ||
+  pathname.startsWith('/admin/leads') ||
+  pathname.startsWith('/admin/parametres')
 
-type AdminSidebarContextValue = {
-  collapsed: boolean
-  mobileOpen: boolean
-  toggle: () => void
-  closeMobile: () => void
+export type CampaignScope = {
+  campaigns: SwitcherCampaign[]
+  activeCampaignId: string | null
+  select: (campaignId: string) => void
 }
 
-const AdminSidebarContext = createContext<AdminSidebarContextValue | null>(null)
+/**
+ * One campaign is always in scope: the URL wins, then the last one used,
+ * then the first. Call once, in the shell.
+ */
+export function useCampaignScope(pathname: string): CampaignScope {
+  const navigate = useNavigate()
+  const search = useRouterState({
+    select: (state) => (state.location.search as Record<string, unknown>) ?? {},
+  })
+  const campaignsQuery = useQuery(orpc.campaigns.list.queryOptions({ input: undefined }))
+  const campaigns = campaignsQuery.data ?? []
+  const [remembered, setRemembered] = useState<string | null>(null)
 
-export function useAdminSidebarOptional() {
-  return useContext(AdminSidebarContext)
-}
+  useEffect(() => setRemembered(window.localStorage.getItem(CAMPAIGN_KEY)), [])
 
-export function useAdminSidebar() {
-  const ctx = useContext(AdminSidebarContext)
-  if (!ctx) {
-    throw new Error('useAdminSidebar must be used within AdminSidebarProvider')
+  const urlId =
+    typeof search.campaign === 'string' && search.campaign && search.campaign !== 'all'
+      ? search.campaign
+      : null
+  const fallback =
+    campaigns.find((c) => c.id === remembered)?.id ?? campaigns[0]?.id ?? null
+  const activeCampaignId = urlId ?? fallback
+
+  useEffect(() => {
+    if (urlId) window.localStorage.setItem(CAMPAIGN_KEY, urlId)
+  }, [urlId])
+
+  useEffect(() => {
+    if (urlId || !fallback || !needsCampaign(pathname)) return
+    void navigate({
+      to: '.',
+      search: (prev: Record<string, unknown>) => ({ ...prev, campaign: fallback }),
+      replace: true,
+    } as never)
+  }, [fallback, navigate, pathname, urlId])
+
+  function select(campaign: string) {
+    if (pathname.startsWith('/admin/parametres')) {
+      void navigate({ to: '/admin/parametres', search: { campaign } })
+    } else if (isFormsIndex(pathname)) {
+      void navigate({ to: '/admin', search: (prev) => ({ ...prev, campaign }) })
+    } else {
+      void navigate({
+        to: '/admin/leads',
+        search: (prev) => ({ ...prev, campaign, page: undefined, lead: undefined }),
+      })
+    }
   }
-  return ctx
+
+  return { campaigns, activeCampaignId, select }
 }
 
-function useNavActive(match: string, pathname: string) {
-  return match === '/admin'
-    ? pathname === '/admin' || pathname.startsWith('/admin/forms')
-    : pathname.startsWith(match)
+/** Collapsed rail state, kept per browser. ⌘B / Ctrl+B toggles it. */
+export function useRailCollapsed() {
+  const [collapsed, setCollapsed] = useState(false)
+
+  // ponytail: read after mount, so a collapsed rail renders expanded for one
+  // frame on load. Upgrade path: a cookie read during SSR, as shadcn does.
+  useEffect(() => setCollapsed(window.localStorage.getItem(COLLAPSED_KEY) === '1'), [])
+
+  function toggle() {
+    setCollapsed((prev) => {
+      window.localStorage.setItem(COLLAPSED_KEY, prev ? '0' : '1')
+      return !prev
+    })
+  }
+
+  useEffect(() => {
+    function onKey(event: KeyboardEvent) {
+      if (event.key.toLowerCase() !== 'b' || !(event.metaKey || event.ctrlKey)) return
+      const target = event.target as HTMLElement | null
+      if (target?.closest('input, textarea, select, [contenteditable="true"]')) return
+      event.preventDefault()
+      toggle()
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [])
+
+  return { collapsed, toggle }
 }
 
-function AdminNavLink({
-  to,
-  label,
-  match,
+function FormosMark() {
+  return (
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" className="shrink-0" aria-hidden>
+      <path
+        d="M3.5 18.5L10.2 6.2a1.1 1.1 0 0 1 1.92 0l2.68 4.88 1.95-3.1a1 1 0 0 1 1.72.05L21 18.5"
+        stroke="currentColor"
+        strokeWidth="2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      <path d="M14.8 11.08L12.1 15.8" stroke="#B68A3E" strokeWidth="2" strokeLinecap="round" />
+    </svg>
+  )
+}
+
+function RailBody({
+  scope,
   pathname,
+  collapsed,
+  navLabel,
   onNavigate,
 }: {
-  to: string
-  label: string
-  match: string
+  scope: CampaignScope
   pathname: string
+  collapsed: boolean
+  navLabel: string
   onNavigate?: () => void
 }) {
-  const active = useNavActive(match, pathname)
+  const { campaigns, activeCampaignId } = scope
+  const campaign = campaigns.find((c) => c.id === activeCampaignId)
+  const search = activeCampaignId ? { campaign: activeCampaignId } : {}
+  const items = [
+    {
+      label: 'Leads',
+      icon: UserGroupIcon,
+      to: '/admin/leads',
+      count: campaign?.metrics?.totalLeads,
+      active: pathname.startsWith('/admin/leads'),
+    },
+    {
+      label: 'Formulaires',
+      icon: Note01Icon,
+      to: '/admin',
+      count: campaign?.metrics?.formsCount,
+      active: isFormsPath(pathname),
+    },
+    {
+      label: 'Paramètres',
+      icon: Settings02Icon,
+      to: '/admin/parametres',
+      count: undefined,
+      active: pathname.startsWith('/admin/parametres'),
+    },
+  ]
 
   return (
-    <Link
-      to={to}
-      onClick={onNavigate}
-      className={cn(
-        'group flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm transition-colors duration-200',
-        active
-          ? 'bg-everest-green/10 font-medium text-everest-green'
-          : 'text-night-60 hover:bg-everest-green/5 hover:text-everest-green',
-      )}
-      aria-current={active ? 'page' : undefined}
-    >
-      <span
+    <div className={cn('flex h-full flex-col pt-5 pb-4', collapsed ? 'items-center px-2' : 'px-3')}>
+      <Link
+        to="/admin/leads"
+        search={search as never}
+        onClick={onNavigate}
+        aria-label="Formos"
         className={cn(
-          'h-1.5 w-1.5 shrink-0 rounded-full transition-colors duration-200',
-          active ? 'bg-gold-cta' : 'bg-transparent group-hover:bg-everest-green/30',
+          'flex items-center gap-2 rounded-[0.625rem] py-1 text-[var(--foreground)] no-underline',
+          collapsed ? 'size-9 justify-center' : 'w-fit px-2.5',
         )}
-        aria-hidden
-      />
-      {label}
-    </Link>
+      >
+        <FormosMark />
+        {collapsed ? null : (
+          <span className="text-[0.9375rem] font-semibold tracking-[-0.02em]">Formos</span>
+        )}
+      </Link>
+
+      {collapsed ? null : (
+        <div className="mt-6">
+          <CampaignSwitcher
+            variant="rail"
+            campaigns={campaigns}
+            activeCampaignId={activeCampaignId}
+            onSelect={(id) => {
+              onNavigate?.()
+              scope.select(id)
+            }}
+          />
+        </div>
+      )}
+
+      <nav
+        aria-label={navLabel}
+        className={cn('space-y-0.5', collapsed ? 'mt-6 flex flex-col items-center' : 'mt-3')}
+      >
+        {items.map((item) => (
+          <Link
+            key={item.label}
+            to={item.to as never}
+            search={search as never}
+            activeOptions={{ exact: item.to === '/admin', includeSearch: false }}
+            onClick={onNavigate}
+            aria-current={item.active ? 'page' : undefined}
+            aria-label={collapsed ? item.label : undefined}
+            title={collapsed ? item.label : undefined}
+            className={cn(
+              'flex items-center rounded-[0.625rem] text-[0.84375rem] no-underline transition-colors duration-150',
+              collapsed ? 'size-10 justify-center' : 'h-9 gap-2.5 px-2.5',
+              item.active
+                ? 'bg-[rgba(250,248,244,0.12)] font-semibold text-[var(--foreground)]'
+                : 'font-medium text-[var(--muted)] hover:bg-[var(--default)] hover:text-[var(--foreground)]',
+            )}
+          >
+            <Icon icon={item.icon} size={17} className="shrink-0" />
+            {collapsed ? null : (
+              <>
+                <span className="flex-1">{item.label}</span>
+                {item.count != null ? (
+                  <span className="text-xs tabular-nums text-[var(--muted)]">{item.count}</span>
+                ) : null}
+              </>
+            )}
+          </Link>
+        ))}
+      </nav>
+
+      <div className={cn('mt-auto', collapsed ? '' : 'w-full')}>
+        <BetterAuthHeader compact={collapsed} />
+      </div>
+    </div>
   )
 }
 
-function SidebarBrand() {
-  return (
-    <Link to="/admin" className="mb-10 flex items-center gap-3 px-2">
-      <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-everest-green text-xs font-bold text-white shadow-[0_0_0_1px_rgba(203,152,36,0.35),0_4px_12px_rgba(1,45,42,0.2)]">
-        F
-      </span>
-      <span className="min-w-0">
-        <span className="block text-base font-semibold tracking-tight text-everest-green">Formos</span>
-        <span className="block text-[10px] font-semibold uppercase tracking-[0.18em] text-everest-green/70">
-          Everest Finance
-        </span>
-      </span>
-    </Link>
-  )
-}
-
-export function SidebarTrigger({
-  className,
-  ...props
-}: React.ComponentProps<typeof Button>) {
-  const sidebar = useAdminSidebarOptional()
-  if (!sidebar) return null
-
-  const { collapsed, toggle } = sidebar
-  const Icon = collapsed ? PanelLeft : PanelLeftClose
-
-  return (
-    <Button
-      type="button"
-      variant="ghost"
-      size="sm"
-      className={cn('h-9 w-9 shrink-0 p-0 text-everest-green/70 hover:bg-everest-green/5 hover:text-everest-green', className)}
-      onClick={toggle}
-      aria-label={collapsed ? 'Ouvrir le menu' : 'Réduire le menu'}
-      aria-expanded={!collapsed}
-      {...props}
-    >
-      <Icon className="size-4.5" aria-hidden />
-    </Button>
-  )
-}
-
-export function AdminSidebarProvider({
+/** Desktop rail (≥1024 px) plus the mobile sheet. The toggle lives on the main frame. */
+export function AdminSidebar({
   pathname,
-  children,
+  scope,
+  collapsed,
+  mobileOpen,
+  onMobileOpenChange,
 }: {
   pathname: string
-  children: ReactNode
+  scope: CampaignScope
+  collapsed: boolean
+  mobileOpen: boolean
+  onMobileOpenChange: (open: boolean) => void
 }) {
-  const [collapsed, setCollapsed] = useState(false)
-  const [mobileOpen, setMobileOpen] = useState(false)
-  const [hydrated, setHydrated] = useState(false)
+  return (
+    <>
+      <aside
+        className="admin-on-ink admin-rail admin-rail-desktop sticky top-0 z-30 hidden h-dvh shrink-0 overflow-hidden lg:block"
+        data-collapsed={collapsed ? '' : undefined}
+      >
+        <RailBody scope={scope} pathname={pathname} collapsed={collapsed} navLabel="Navigation principale" />
+      </aside>
 
-  useEffect(() => {
-    const stored = localStorage.getItem(STORAGE_KEY)
-    if (stored === 'true') setCollapsed(true)
-    setHydrated(true)
-  }, [])
-
-  useEffect(() => {
-    if (!hydrated) return
-    localStorage.setItem(STORAGE_KEY, String(collapsed))
-  }, [collapsed, hydrated])
-
-  const toggle = useCallback(() => {
-    if (window.matchMedia('(min-width: 1024px)').matches) {
-      setCollapsed((value) => !value)
-      return
-    }
-    setMobileOpen((value) => !value)
-  }, [])
-
-  const closeMobile = useCallback(() => setMobileOpen(false), [])
-
-  const value = useMemo(
-    () => ({ collapsed, mobileOpen, toggle, closeMobile }),
-    [collapsed, mobileOpen, toggle, closeMobile],
+      <Sheet open={mobileOpen} onOpenChange={onMobileOpenChange}>
+        <SheetContent side="left" className="admin-on-ink admin-rail w-[min(100vw-2rem,17rem)] gap-0 border-0 p-0">
+          <SheetTitle className="sr-only">Formos</SheetTitle>
+          <SheetDescription className="sr-only">Navigation et choix de la campagne</SheetDescription>
+          <RailBody
+            scope={scope}
+            pathname={pathname}
+            collapsed={false}
+            navLabel="Navigation mobile"
+            onNavigate={() => onMobileOpenChange(false)}
+          />
+        </SheetContent>
+      </Sheet>
+    </>
   )
+}
 
-  const nav = (
-    <nav className="space-y-0.5">
-      {adminNavLinks.map((link) => (
-        <AdminNavLink
-          key={link.to}
-          {...link}
-          pathname={pathname}
-          onNavigate={closeMobile}
-        />
-      ))}
-    </nav>
-  )
+/**
+ * Top of the main frame: the rail toggle, and the campaign picker whenever
+ * the rail does not show it (collapsed rail, or below 1024 px).
+ */
+export function AdminFrameBar({
+  scope,
+  collapsed,
+  onToggle,
+  onOpenMobile,
+}: {
+  scope: CampaignScope
+  collapsed: boolean
+  onToggle: () => void
+  onOpenMobile: () => void
+}) {
+  const toggleClass =
+    'inline-flex size-8 items-center justify-center rounded-full text-[var(--muted)] transition-colors hover:bg-[var(--default)] hover:text-[var(--foreground)] focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[var(--focus)]'
 
   return (
-    <AdminSidebarContext.Provider value={value}>
-      <div className="h-dvh overflow-hidden bg-[var(--summit-ivory)] text-night">
-        <aside
-          className={cn(
-            'fixed top-0 left-0 z-40 hidden h-dvh w-[var(--admin-sidebar-width)] flex-col border-r border-everest-green/10 bg-white px-5 py-7 transition-transform duration-300 ease-[cubic-bezier(0.32,0.72,0,1)] lg:flex',
-            collapsed ? 'pointer-events-none -translate-x-full' : 'translate-x-0',
-          )}
-          style={{ '--admin-sidebar-width': ADMIN_SIDEBAR_WIDTH } as React.CSSProperties}
-          aria-hidden={collapsed}
-        >
-          <SidebarBrand />
-          {nav}
-          <div className="mt-auto border-t border-everest-green/10 pt-5">
-            <BetterAuthHeader stacked />
-          </div>
-        </aside>
-
-        <Sheet open={mobileOpen} onOpenChange={setMobileOpen}>
-          <SheetContent side="left" className="w-[min(100vw-2rem,17rem)] gap-0 border-everest-green/10 p-0">
-            <SheetHeader className="border-b border-everest-green/10 px-5 py-5 text-left">
-              <SheetTitle className="text-base font-semibold text-everest-green">Formos</SheetTitle>
-              <SheetDescription className="text-[10px] font-semibold uppercase tracking-[0.18em] text-everest-green/70">
-                Everest Finance
-              </SheetDescription>
-            </SheetHeader>
-            <div className="flex flex-1 flex-col px-3 py-4">
-              {nav}
-              <div className="mt-auto border-t border-everest-green/10 pt-5">
-                <BetterAuthHeader stacked />
-              </div>
-            </div>
-          </SheetContent>
-        </Sheet>
-
-        <div
-          className={cn(
-            'flex h-dvh min-w-0 flex-col transition-[padding] duration-300 ease-[cubic-bezier(0.32,0.72,0,1)]',
-            !collapsed && 'lg:pl-[var(--admin-sidebar-width)]',
-          )}
-          style={{ '--admin-sidebar-width': ADMIN_SIDEBAR_WIDTH } as React.CSSProperties}
-        >
-          {children}
-        </div>
-      </div>
-    </AdminSidebarContext.Provider>
+    <div className="admin-on-ink admin-frame-bar inline-flex max-w-full items-center gap-0.5 rounded-full p-0.5">
+      <button type="button" className={cn(toggleClass, 'lg:hidden')} onClick={onOpenMobile} aria-label="Ouvrir la navigation">
+        <Icon icon={Menu01Icon} size={17} />
+      </button>
+      <button
+        type="button"
+        className={cn(toggleClass, 'hidden lg:inline-flex')}
+        onClick={onToggle}
+        aria-label={collapsed ? 'Déplier la navigation' : 'Réduire la navigation'}
+        aria-expanded={!collapsed}
+        title={`${collapsed ? 'Déplier' : 'Réduire'} la navigation (⌘B)`}
+      >
+        <Icon icon={SidebarLeftIcon} size={17} />
+      </button>
+      {scope.campaigns.length > 0 ? (
+        <span className={cn('min-w-0', collapsed ? 'flex' : 'flex lg:hidden')}>
+          <CampaignSwitcher
+            variant="pill"
+            campaigns={scope.campaigns}
+            activeCampaignId={scope.activeCampaignId}
+            onSelect={scope.select}
+          />
+        </span>
+      ) : null}
+    </div>
   )
 }

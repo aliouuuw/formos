@@ -3,17 +3,17 @@ import { cva, type VariantProps } from 'class-variance-authority'
 import { cn } from '#/lib/utils'
 
 const badgeVariants = cva(
-  'inline-flex items-center rounded-full border px-2.5 py-0.5 text-xs font-medium uppercase tracking-[0.12em] transition-colors',
+  'inline-flex items-center rounded-full border px-2.5 py-0.5 text-[11px] font-medium tracking-normal transition-colors',
   {
     variants: {
       variant: {
-        default: 'border-gold-20 bg-gold-10 text-gold-cta',
-        mauve: 'border-mauve/20 bg-mauve-10 text-mauve',
-        everest: 'border-everest-green/20 bg-everest-green-10 text-everest-green',
-        secondary: 'border-everest-green/15 bg-everest-green-05 text-everest-green-60',
-        outline: 'border-[var(--command-border)] text-night-60',
-        success: 'border-everest-green/20 bg-everest-green-10 text-everest-green',
-        warning: 'border-gold-20 bg-gold-10 text-gold-cta',
+        default: 'border-[#b68a3e]/30 bg-[#b68a3e]/12 text-[#8d6827]',
+        mauve: 'border-[var(--danger)]/25 bg-[var(--danger)]/10 text-[var(--danger)]',
+        everest: 'border-[var(--border)] bg-[var(--default)] text-[var(--default-foreground)]',
+        secondary: 'border-transparent bg-[var(--default)] text-[var(--muted)]',
+        outline: 'border-[var(--border)] bg-[var(--surface)] text-[var(--muted)]',
+        success: 'border-[#0e2826]/20 bg-[#0e2826]/10 text-[#0e2826]',
+        warning: 'border-[#b68a3e]/30 bg-[#b68a3e]/12 text-[#8d6827]',
       },
     },
     defaultVariants: {

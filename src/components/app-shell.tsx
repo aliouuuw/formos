@@ -1,7 +1,12 @@
 import { Link, useRouterState } from '@tanstack/react-router'
+import { useState } from 'react'
 
-import { AdminSidebarProvider } from '#/components/admin/admin-sidebar'
-import BetterAuthHeader from '#/integrations/better-auth/header-user'
+import {
+  AdminFrameBar,
+  AdminSidebar,
+  useCampaignScope,
+  useRailCollapsed,
+} from '#/components/admin/admin-sidebar'
 import { Badge } from '#/components/ui/badge'
 import { Button } from '#/components/ui/button'
 
@@ -15,22 +20,7 @@ export function AppShell({
   const pathname = useRouterState({ select: (s) => s.location.pathname })
 
   if (variant === 'admin') {
-    return (
-      <AdminSidebarProvider pathname={pathname}>
-        <div className="flex min-h-0 flex-1 flex-col">
-          <header className="flex shrink-0 items-center justify-between border-b border-everest-green/10 bg-white/90 px-4 py-3 backdrop-blur-sm lg:hidden">
-            <Link to="/admin" className="flex items-center gap-2 text-base font-semibold text-everest-green">
-              <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-everest-green text-[10px] font-bold text-white shadow-[0_0_0_1px_rgba(203,152,36,0.3)]">
-                F
-              </span>
-              Formos
-            </Link>
-            <BetterAuthHeader />
-          </header>
-          <main className="min-h-0 flex-1 overflow-y-auto px-4 py-8 sm:px-6 lg:px-10">{children}</main>
-        </div>
-      </AdminSidebarProvider>
-    )
+    return <AdminShell pathname={pathname}>{children}</AdminShell>
   }
 
   return (
@@ -54,7 +44,7 @@ export function AppShell({
                 Se connecter
               </Button>
             </Link>
-            <Link to="/admin">
+            <Link to="/admin/leads" search={{} as never}>
               <Button variant="mauve" size="sm" showArrow>
                 Ouvrir Formos
               </Button>
@@ -71,6 +61,33 @@ export function AppShell({
           </Badge>
         </div>
       </footer>
+    </div>
+  )
+}
+
+function AdminShell({ pathname, children }: { pathname: string; children: React.ReactNode }) {
+  const scope = useCampaignScope(pathname)
+  const { collapsed, toggle } = useRailCollapsed()
+  const [mobileOpen, setMobileOpen] = useState(false)
+
+  return (
+    <div className="admin-canvas flex min-h-dvh text-night">
+      <AdminSidebar
+        pathname={pathname}
+        scope={scope}
+        collapsed={collapsed}
+        mobileOpen={mobileOpen}
+        onMobileOpenChange={setMobileOpen}
+      />
+      <main className="mx-auto w-full max-w-[1320px] min-w-0 flex-1 px-4 pt-3 pb-14 sm:px-6 lg:px-10 lg:pt-5">
+        <AdminFrameBar
+          scope={scope}
+          collapsed={collapsed}
+          onToggle={toggle}
+          onOpenMobile={() => setMobileOpen(true)}
+        />
+        {children}
+      </main>
     </div>
   )
 }

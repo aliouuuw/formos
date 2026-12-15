@@ -1,5 +1,6 @@
 import { Link, createFileRoute } from '@tanstack/react-router'
 import { useMutation, useQuery } from '@tanstack/react-query'
+import { ArrowUpRight } from 'lucide-react'
 import { useState } from 'react'
 import { toast } from 'sonner'
 
@@ -45,25 +46,45 @@ function SubmissionDetailPage() {
   )
 
   if (query.isLoading) {
-    return <p className="text-sm text-night-60">Loading…</p>
+    return (
+      <Panel>
+        <PanelBody className="py-10 text-sm text-text-secondary">Chargement…</PanelBody>
+      </Panel>
+    )
   }
 
   if (!query.data) {
-    return <p className="text-sm text-red-700">Submission not found.</p>
+    return (
+      <Panel>
+        <PanelBody className="py-10 text-sm text-destructive">Soumission introuvable.</PanelBody>
+      </Panel>
+    )
   }
 
   const { submission, definition } = query.data
   const answers = submission.answers as Record<string, string>
   const fields = definition.pages.flatMap((p) => p.fields)
-  const lead = submission.lead as { email?: string; name?: string; phone?: string; status?: string } | null
+  const lead = submission.lead as {
+    id?: string
+    campaignId?: string | null
+    email?: string
+    name?: string
+    phone?: string
+    status?: string
+  } | null
   const canGenerateBulletin = isBulletinFormSlug(formQuery.data?.slug ?? '')
 
   return (
-    <div className="space-y-10">
+    <div className="space-y-6">
       <PageHeader
-        kicker="Soumission"
-        title={`#${submission.id.slice(0, 8)}`}
-        description={`Reçue le ${new Date(submission.createdAt).toLocaleString()} · version ${submission.formVersion}`}
+        breadcrumbs={[
+          { label: 'Formulaires', to: '/admin' },
+          { label: formQuery.data?.title ?? 'Formulaire', to: '/admin/forms/$formId', params: { formId } },
+          { label: 'Soumissions', to: '/admin/forms/$formId/submissions', params: { formId } },
+          { label: `#${submission.id.slice(0, 8)}` },
+        ]}
+        title={`Soumission #${submission.id.slice(0, 8)}`}
+        description={`Reçue le ${new Date(submission.createdAt).toLocaleString('fr-FR')} · version ${submission.formVersion}`}
         actions={
           <div className="flex flex-wrap items-center gap-2">
             {canGenerateBulletin ? (
@@ -81,24 +102,38 @@ function SubmissionDetailPage() {
                   : 'Télécharger le bulletin PDF'}
               </Button>
             ) : null}
+            {lead?.id ? (
+              <Link
+                to="/admin/leads"
+                search={{
+                  lead: lead.id,
+                  campaign: lead.campaignId ?? 'all',
+                }}
+              >
+                <Button variant="secondary" size="sm">
+                  Ouvrir dans Leads
+                  <ArrowUpRight className="size-3.5" aria-hidden />
+                </Button>
+              </Link>
+            ) : null}
             <Link to="/admin/forms/$formId/submissions" params={{ formId }}>
-              <Button variant="secondary" size="sm">
-                ← Toutes les soumissions
+              <Button variant="outline" size="sm">
+                Toutes les soumissions
               </Button>
             </Link>
           </div>
         }
       />
 
-      <div className="grid gap-6 lg:grid-cols-[1fr_320px]">
+      <div className="grid gap-5 lg:grid-cols-[1fr_340px]">
         <Panel>
           <PanelHeader>
-            <h2 className="text-base font-semibold text-night-80">Réponses</h2>
-            <p className="mt-1 text-sm text-night-60">
+            <h2 className="text-base font-semibold text-everest-green">Réponses</h2>
+            <p className="mt-1 text-sm text-text-secondary">
               Affichées selon la définition en version {submission.formVersion}.
             </p>
           </PanelHeader>
-          <PanelBody className="divide-y divide-mauve/10 p-0">
+          <PanelBody className="divide-y divide-everest-green/[0.07] p-0">
             {fields.map((field) => {
               const rawValue = answers[field.id]
               const value =
@@ -108,16 +143,14 @@ function SubmissionDetailPage() {
               return (
                 <div
                   key={field.id}
-                  className="grid grid-cols-[180px_1fr] gap-4 px-6 py-4 sm:px-8"
+                  className="grid gap-2 px-5 py-4 sm:grid-cols-[200px_1fr] sm:gap-4 sm:px-7"
                 >
                   <div className="space-y-0.5">
-                    <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-mauve-60">
-                      {field.label}
-                    </p>
-                    <p className="text-xs text-night-40">{field.type}</p>
+                    <p className="text-xs font-medium text-everest-green/75">{field.label}</p>
+                    <p className="text-[11px] text-night-40">{field.type}</p>
                   </div>
                   <p className={value ? 'text-sm text-night-80' : 'text-sm text-night-40'}>
-                    {value ?? '—'}
+                    {value ?? '-'}
                   </p>
                 </div>
               )
@@ -125,28 +158,34 @@ function SubmissionDetailPage() {
           </PanelBody>
         </Panel>
 
-        <div className="space-y-6">
+        <div className="space-y-5">
           {lead ? (
             <Panel>
               <PanelHeader>
-                <h2 className="text-base font-semibold text-night-80">Lead</h2>
+                <div className="flex items-center justify-between gap-2">
+                  <h2 className="text-base font-semibold text-everest-green">Lead</h2>
+                  {lead.id ? (
+                    <Link
+                      to="/admin/leads"
+                      search={{ lead: lead.id, campaign: lead.campaignId ?? 'all' }}
+                      className="inline-flex items-center gap-1 text-xs font-medium text-everest-green no-underline hover:text-gold-cta"
+                    >
+                      Fiche lead
+                      <ArrowUpRight className="size-3.5" aria-hidden />
+                    </Link>
+                  ) : null}
+                </div>
               </PanelHeader>
               <PanelBody className="space-y-3">
-                {lead.name ? (
-                  <Row label="Nom" value={lead.name} />
-                ) : null}
-                {lead.email ? (
-                  <Row label="Email" value={lead.email} highlight />
-                ) : null}
-                {lead.phone ? (
-                  <Row label="Téléphone" value={lead.phone} />
-                ) : null}
+                {lead.name ? <Row label="Nom" value={lead.name} /> : null}
+                {lead.email ? <Row label="Email" value={lead.email} highlight /> : null}
+                {lead.phone ? <Row label="Téléphone" value={lead.phone} /> : null}
                 {lead.status ? (
                   <div className="flex items-center justify-between">
-                    <span className="text-[11px] font-semibold uppercase tracking-[0.14em] text-mauve-60">
-                      Statut
-                    </span>
-                    <Badge variant="mauve">{lead.status}</Badge>
+                    <span className="text-xs font-medium text-everest-green/65">Statut</span>
+                    <Badge variant="everest" className="normal-case tracking-normal">
+                      {lead.status}
+                    </Badge>
                   </div>
                 ) : null}
               </PanelBody>
@@ -155,14 +194,14 @@ function SubmissionDetailPage() {
 
           <Panel>
             <PanelHeader>
-              <h2 className="text-base font-semibold text-night-80">Métadonnées</h2>
+              <h2 className="text-base font-semibold text-everest-green">Métadonnées</h2>
             </PanelHeader>
             <PanelBody className="space-y-3">
               <Row label="Session" value={submission.sessionId} mono />
               {submission.completedAt ? (
                 <Row
                   label="Complétée"
-                  value={new Date(submission.completedAt).toLocaleString()}
+                  value={new Date(submission.completedAt).toLocaleString('fr-FR')}
                 />
               ) : null}
               {(submission.metadata as Record<string, string> | null)?.utmSource ? (
@@ -204,9 +243,7 @@ function Row({
 }) {
   return (
     <div className="flex items-start justify-between gap-4">
-      <span className="shrink-0 text-[11px] font-semibold uppercase tracking-[0.14em] text-mauve-60">
-        {label}
-      </span>
+      <span className="shrink-0 text-xs font-medium text-everest-green/65">{label}</span>
       <span
         className={[
           'min-w-0 break-all text-right text-sm',

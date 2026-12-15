@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..900;1,9..144,300..900&family=Plus+Jakarta+Sans:ital,wght@0,200..800;1,200..800&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..900;1,9..144,300..900&family=Geist+Mono:wght@400..600&family=Geist:wght@300..800&family=Plus+Jakarta+Sans:ital,wght@0,200..800;1,200..800&display=swap');
 @import 'tailwindcss';
 @plugin '@tailwindcss/typography';
 
@@ -23,13 +23,13 @@
   --line-soft: #eeeeee;
   --cream: #faf6ef;
 
-  --jaune-or: #cb9824;
-  /* Gold CTA fill — lighter mustard, still legible with white label text */
-  --gold-cta: #b88928;
-  --gold-cta-hover: #a67c1e;
-  --everest-cta-hover: #023d38;
+  /* Core Brand Palette — aligned with new_lp (staging) */
+  --jaune-or: #b68a3e;
+  --gold-cta: #b68a3e;
+  --gold-cta-hover: #9f7732;
+  --everest-cta-hover: #143633;
   --mauve: #461d4c;
-  --everest-green: #012d2a;
+  --everest-green: #0e2826;
   --night: #0a0a0a;
 
   --night-80: rgba(10, 10, 10, 0.8);
@@ -38,15 +38,15 @@
   --night-20: rgba(10, 10, 10, 0.2);
   --night-10: rgba(10, 10, 10, 0.1);
 
-  /* Solid muted tones — WCAG AA on white/ivory (avoid -40/-60 opacity for small text) */
+  /* Solid muted tones — WCAG AA on white/ivory */
   --text-secondary: #575757;
   --text-placeholder: #6b6b6b;
-  --text-label: #3a1840;
-  --border-subtle: rgba(70, 29, 76, 0.22);
+  --text-label: #0e2826;
+  --border-subtle: rgba(14, 40, 38, 0.14);
 
-  --jaune-or-30: rgba(202, 148, 47, 0.3);
-  --jaune-or-20: rgba(202, 148, 47, 0.2);
-  --jaune-or-10: rgba(202, 148, 47, 0.1);
+  --jaune-or-30: rgba(182, 138, 62, 0.3);
+  --jaune-or-20: rgba(182, 138, 62, 0.2);
+  --jaune-or-10: rgba(182, 138, 62, 0.1);
 
   --mauve-80: rgba(70, 29, 76, 0.8);
   --mauve-60: rgba(70, 29, 76, 0.6);
@@ -59,38 +59,38 @@
   --mauve-light: rgba(70, 29, 76, 0.05);
   --mauve-glow: rgba(70, 29, 76, 0.12);
 
-  --everest-green-80: rgba(1, 45, 42, 0.8);
-  --everest-green-60: rgba(1, 45, 42, 0.6);
-  --everest-green-40: rgba(1, 45, 42, 0.4);
-  --everest-green-30: rgba(1, 45, 42, 0.3);
-  --everest-green-20: rgba(1, 45, 42, 0.2);
-  --everest-green-15: rgba(1, 45, 42, 0.15);
-  --everest-green-10: rgba(1, 45, 42, 0.1);
-  --everest-green-05: rgba(1, 45, 42, 0.05);
-  --everest-green-glow: rgba(1, 45, 42, 0.12);
+  --everest-green-80: rgba(14, 40, 38, 0.8);
+  --everest-green-60: rgba(14, 40, 38, 0.6);
+  --everest-green-40: rgba(14, 40, 38, 0.4);
+  --everest-green-30: rgba(14, 40, 38, 0.3);
+  --everest-green-20: rgba(14, 40, 38, 0.2);
+  --everest-green-15: rgba(14, 40, 38, 0.15);
+  --everest-green-10: rgba(14, 40, 38, 0.1);
+  --everest-green-05: rgba(14, 40, 38, 0.05);
+  --everest-green-glow: rgba(14, 40, 38, 0.12);
 
-  --gold-pale: rgba(202, 148, 47, 0.06);
-  --gold-warm: rgba(202, 148, 47, 0.12);
+  --gold-pale: rgba(182, 138, 62, 0.06);
+  --gold-warm: rgba(182, 138, 62, 0.12);
 
   --summit-ivory: #faf8f4;
   --summit-fog: #f0eee9;
-  --summit-haze: rgba(1, 45, 42, 0.04);
-  --summit-depth: rgba(1, 45, 42, 0.08);
-  --summit-warm: rgba(202, 148, 47, 0.06);
+  --summit-haze: rgba(14, 40, 38, 0.04);
+  --summit-depth: rgba(14, 40, 38, 0.08);
+  --summit-warm: rgba(182, 138, 62, 0.06);
   --summit-glass: rgba(255, 255, 255, 0.7);
   --summit-glass-strong: rgba(255, 255, 255, 0.85);
 
   --command-border: rgba(10, 10, 10, 0.06);
-  --command-border-hover: rgba(1, 45, 42, 0.2);
+  --command-border-hover: rgba(14, 40, 38, 0.2);
   --command-surface: #f7f6f3;
-  --command-surface-hover: rgba(1, 45, 42, 0.03);
+  --command-surface-hover: rgba(14, 40, 38, 0.03);
 
-  --gradient-dark-section: linear-gradient(170deg, #012d2a 0%, #062421 40%, #071a18 100%);
+  --gradient-dark-section: linear-gradient(170deg, #0e2826 0%, #062421 40%, #071a18 100%);
   --gradient-light-section: linear-gradient(180deg, var(--pure-white) 0%, var(--summit-ivory) 100%);
-  --gradient-mauve-gold: linear-gradient(90deg, var(--mauve) 0%, var(--jaune-or) 100%);
+  --gradient-mauve-gold: linear-gradient(90deg, var(--everest-green) 0%, var(--jaune-or) 100%);
 
-  --shadow-card-lift: 0 8px 24px rgba(1, 45, 42, 0.1);
-  --shadow-card-hover: 0 20px 40px rgba(1, 45, 42, 0.15);
+  --shadow-card-lift: 0 8px 24px rgba(14, 40, 38, 0.1);
+  --shadow-card-hover: 0 20px 40px rgba(14, 40, 38, 0.15);
 
   --radius-card: 1rem;
   --radius-card-lg: 2rem;
@@ -246,14 +246,14 @@ body {
 }
 
 /* Text links only — button-styled anchors use data-ui="button" and manage their own colors */
-a:where(:not([data-ui='button'])) {
+a:where(:not([data-ui='button'], .admin-canvas *, .admin-on-ink *)) {
   color: var(--everest-green);
   text-decoration-color: var(--everest-green-20);
   text-decoration-thickness: 1px;
   text-underline-offset: 2px;
 }
 
-a:where(:not([data-ui='button'])):hover {
+a:where(:not([data-ui='button'], .admin-canvas *, .admin-on-ink *)):hover {
   color: var(--jaune-or);
 }
 
@@ -289,18 +289,483 @@ pre code {
   border: 1px solid var(--everest-green-10);
   background: var(--pure-white);
   box-shadow:
-    0 1px 0 rgba(0, 0, 0, 0.04),
-    0 12px 32px var(--everest-green-glow);
+    inset 0 1px 0 rgba(255, 255, 255, 0.9),
+    0 1px 2px rgba(1, 45, 42, 0.04),
+    0 12px 28px -10px rgba(1, 45, 42, 0.08);
   transition:
-    border-color 300ms ease,
-    box-shadow 300ms ease;
+    border-color 220ms ease,
+    box-shadow 220ms ease;
 }
 
 @utility soft-panel-muted {
   border-radius: var(--radius-card-lg);
   border: 1px solid var(--everest-green-10);
   background: var(--command-surface);
-  box-shadow: 0 1px 0 rgba(0, 0, 0, 0.03);
+  box-shadow: inset 0 1px 2px rgba(1, 45, 42, 0.04);
+}
+
+/*
+ * HeroUI Theme Customization — scoped to .admin-canvas (and admin portals)
+ * @see https://heroui.com/docs/react/getting-started/theming
+ */
+:root {
+  --font-geist: 'Geist', system-ui, -apple-system, sans-serif;
+  --font-geist-mono: 'Geist Mono', ui-monospace, SFMono-Regular, monospace;
+
+  /* HeroUI + Everest Finance (new_lp staging) defaults for Radix portals */
+  --danger: #b42318;
+  --danger-foreground: #ffffff;
+  --default: #f0eee9;
+  --default-foreground: #0e2826;
+  --field-background: #ffffff;
+  --field-border: rgba(14, 40, 38, 0.14);
+  --field-foreground: #0a0a0a;
+  --field-placeholder: #6b6b6b;
+  --focus: #0e2826;
+  --overlay: #ffffff;
+  --overlay-foreground: #0a0a0a;
+  --scrollbar: #dcdad2;
+  --segment: #ffffff;
+  --segment-foreground: #0e2826;
+  --separator: rgba(14, 40, 38, 0.08);
+  --success: #0e2826;
+  --success-foreground: #ffffff;
+  --surface-foreground: #0a0a0a;
+  --surface-secondary: #f7f6f3;
+  --surface-secondary-foreground: #0a0a0a;
+  --surface-tertiary: #f0eee9;
+  --surface-tertiary-foreground: #0e2826;
+  --warning: #b68a3e;
+  --warning-foreground: #071a18;
+  --accent-soft-foreground: #0e2826;
+  --field-radius: 0.625rem;
+}
+
+.admin-canvas,
+.admin-canvas[data-theme='light'],
+.admin-canvas[data-theme='default'] {
+  /* HeroUI Theme Tokens — Everest Finance (new_lp staging) */
+  --accent: #0e2826;
+  --accent-foreground: #ffffff;
+  --background: #faf8f4;
+  --border: rgba(14, 40, 38, 0.11);
+  --danger: #b42318;
+  --danger-foreground: #ffffff;
+  --default: #f0eee9;
+  --default-foreground: #0e2826;
+  --field-background: #ffffff;
+  --field-border: rgba(14, 40, 38, 0.14);
+  --field-foreground: #0a0a0a;
+  --field-placeholder: #6b6b6b;
+  --focus: #0e2826;
+  --foreground: #0a0a0a;
+  --muted: #575757;
+  --muted-foreground: #575757;
+  --overlay: #ffffff;
+  --overlay-foreground: #0a0a0a;
+  --scrollbar: #dcdad2;
+  --segment: #ffffff;
+  --segment-foreground: #0e2826;
+  --separator: rgba(14, 40, 38, 0.08);
+  --success: #0e2826;
+  --success-foreground: #ffffff;
+  --surface: #ffffff;
+  --surface-foreground: #0a0a0a;
+  --surface-secondary: #f7f6f3;
+  --surface-secondary-foreground: #0a0a0a;
+  --surface-tertiary: #f0eee9;
+  --surface-tertiary-foreground: #0e2826;
+  --warning: #b68a3e;
+  --warning-foreground: #ffffff;
+  --accent-soft-foreground: #0e2826;
+
+  /* Map shadcn semantic aliases to HeroUI Everest tokens inside admin */
+  --card: var(--surface);
+  --card-foreground: var(--surface-foreground);
+  --popover: var(--overlay);
+  --popover-foreground: var(--overlay-foreground);
+  --primary: var(--warning);
+  --primary-foreground: var(--warning-foreground);
+  --secondary: var(--default);
+  --secondary-foreground: var(--default-foreground);
+  --destructive: var(--danger);
+  --destructive-foreground: var(--danger-foreground);
+  --input: var(--field-border);
+  --ring: var(--focus);
+  --text-secondary: var(--muted);
+  --text-placeholder: var(--field-placeholder);
+
+  /* Border Radius — matches new_lp staging (16px cards, 10px inputs) */
+  --radius: 1rem;
+  --field-radius: 0.625rem;
+
+  /* Font Family — matches new_lp staging (Aptos / Plus Jakarta Sans) */
+  --font-sans: var(--font-primary);
+  font-family: var(--font-primary);
+  background-color: var(--background);
+  background-image: none;
+  color: var(--foreground);
+  letter-spacing: 0.005em;
+}
+
+.dark .admin-canvas,
+.admin-canvas.dark,
+.admin-canvas[data-theme='dark'] {
+  color-scheme: dark;
+  --accent: #b68a3e;
+  --accent-foreground: #071a18;
+  --background: #071a18;
+  --border: rgba(255, 255, 255, 0.12);
+  --danger: #e5484d;
+  --danger-foreground: #ffffff;
+  --default: #13302d;
+  --default-foreground: #f0eee9;
+  --field-background: #0e2826;
+  --field-border: rgba(255, 255, 255, 0.14);
+  --field-foreground: #faf8f4;
+  --field-placeholder: rgba(250, 248, 244, 0.55);
+  --focus: #b68a3e;
+  --foreground: #faf8f4;
+  --muted: rgba(250, 248, 244, 0.68);
+  --muted-foreground: rgba(250, 248, 244, 0.68);
+  --overlay: #0e2826;
+  --overlay-foreground: #faf8f4;
+  --scrollbar: rgba(255, 255, 255, 0.2);
+  --segment: #193c38;
+  --segment-foreground: #faf8f4;
+  --separator: rgba(255, 255, 255, 0.08);
+  --success: #b68a3e;
+  --success-foreground: #071a18;
+  --surface: #0e2826;
+  --surface-foreground: #faf8f4;
+  --surface-secondary: #12312e;
+  --surface-secondary-foreground: #faf8f4;
+  --surface-tertiary: #173a36;
+  --surface-tertiary-foreground: #faf8f4;
+  --warning: #b68a3e;
+  --warning-foreground: #071a18;
+  --accent-soft-foreground: #b68a3e;
+}
+
+/* Stacking root so the masthead band (z-index -1) paints above the canvas fill */
+.admin-canvas {
+  isolation: isolate;
+  overflow-x: clip;
+}
+
+/* Ink context: the same tokens, re-pointed for controls that sit on deep green */
+.admin-on-ink {
+  --surface: rgba(250, 248, 244, 0.06);
+  --surface-secondary: rgba(250, 248, 244, 0.12);
+  --surface-foreground: #faf8f4;
+  --default: rgba(250, 248, 244, 0.08);
+  --default-foreground: #faf8f4;
+  --border: rgba(250, 248, 244, 0.18);
+  --separator: rgba(250, 248, 244, 0.1);
+  --foreground: #faf8f4;
+  --muted: rgba(250, 248, 244, 0.72);
+  --muted-foreground: rgba(250, 248, 244, 0.72);
+  --accent: #faf8f4;
+  --accent-foreground: #0e2826;
+  --focus: #dcb46a;
+  --field-background: rgba(250, 248, 244, 0.06);
+  --field-border: rgba(250, 248, 244, 0.18);
+  --field-foreground: #faf8f4;
+  --field-placeholder: rgba(250, 248, 244, 0.55);
+  --overlay: #133430;
+  --overlay-foreground: #faf8f4;
+  color: var(--foreground);
+}
+
+.admin-on-ink [data-ui='button'][data-variant='everest']:hover,
+.admin-on-ink [data-ui='button'][data-variant='mauve']:hover {
+  background: #ffffff;
+  border-color: #ffffff;
+  color: var(--accent-foreground);
+}
+
+.admin-on-ink [data-ui='button'][data-variant='secondary']:hover,
+.admin-on-ink [data-ui='button'][data-variant='outline']:hover {
+  border-color: rgba(250, 248, 244, 0.32);
+  color: var(--accent);
+}
+
+.admin-on-ink [data-ui='button']:focus-visible {
+  box-shadow: 0 0 0 2px var(--everest-green), 0 0 0 4px var(--focus);
+}
+
+/* Rail and mobile bar: the same green as the masthead band, so the two read as one L */
+.admin-rail {
+  background: #0e2826;
+}
+
+/* Desktop rail: width animates between full and icon-only */
+.admin-rail-desktop {
+  width: 16rem;
+  transition: width 200ms var(--ease-out-expo);
+}
+
+.admin-rail-desktop[data-collapsed] {
+  width: 4.5rem;
+}
+
+/* Campaign picker popover: a raised slab of the rail green */
+.admin-popover {
+  background: #133430;
+  color: #faf8f4;
+  box-shadow:
+    inset 0 1px 0 rgba(250, 248, 244, 0.06),
+    0 18px 40px -18px rgba(4, 20, 18, 0.65);
+}
+
+/* Main-frame toolbar: reads on the green band and on ivory pages alike */
+.admin-frame-bar {
+  background: #133430;
+  border: 1px solid rgba(250, 248, 244, 0.1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .admin-rail-desktop {
+    transition: none;
+  }
+}
+
+/*
+ * Masthead: the page head sits on an Everest-green band that joins the rail
+ * and continues under the top of the first sheet, so the list rises out of it.
+ */
+.admin-masthead {
+  --masthead-overlap: 3.25rem;
+  position: relative;
+  padding-bottom: 0.25rem;
+}
+
+.admin-masthead::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  top: -40rem;
+  right: calc(50% - 50vw);
+  bottom: calc(-1.5rem - var(--masthead-overlap));
+  left: calc(50% - 50vw);
+  background: #0e2826;
+}
+
+.admin-masthead + * {
+  position: relative;
+  border-color: transparent;
+  box-shadow:
+    0 1px 2px rgba(4, 20, 18, 0.1),
+    0 22px 44px -28px rgba(4, 20, 18, 0.55);
+}
+
+@media (max-width: 639px) {
+  .admin-masthead {
+    --masthead-overlap: 2rem;
+  }
+
+  .admin-figure-value {
+    font-size: 1.375rem;
+  }
+}
+
+/* Figures line in the masthead: numbers carry the weight, labels stay quiet */
+.admin-figure {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.45rem;
+  font-variant-numeric: tabular-nums;
+  color: rgba(250, 248, 244, 0.72);
+  font-size: 0.8125rem;
+  line-height: 1.2;
+}
+
+.admin-figure-value {
+  color: #faf8f4;
+  font-size: 1.625rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1;
+}
+
+.admin-figure[data-tone='alert'] .admin-figure-value {
+  color: #e2bd73;
+}
+
+button.admin-figure {
+  margin: -0.375rem -0.625rem;
+  padding: 0.375rem 0.625rem;
+  border: 1px solid transparent;
+  border-radius: 0.75rem;
+  cursor: pointer;
+  transition:
+    background-color 160ms ease,
+    border-color 160ms ease;
+}
+
+button.admin-figure:hover {
+  background: rgba(250, 248, 244, 0.07);
+}
+
+button.admin-figure[aria-pressed='true'] {
+  background: rgba(250, 248, 244, 0.1);
+  border-color: rgba(250, 248, 244, 0.24);
+}
+
+button.admin-figure:focus-visible {
+  outline: 2px solid #dcb46a;
+  outline-offset: 2px;
+}
+
+/* Conversion moment: the row takes a gold wash that settles back to white */
+@keyframes lead-converted {
+  0% {
+    background-color: rgba(203, 152, 36, 0.26);
+  }
+
+  100% {
+    background-color: rgba(203, 152, 36, 0);
+  }
+}
+
+.admin-canvas tr[data-celebrate] > td {
+  animation: lead-converted 1800ms var(--ease-out-expo) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .admin-canvas tr[data-celebrate] > td {
+    animation: none;
+  }
+}
+
+.admin-canvas ::selection {
+  background: var(--accent);
+  color: var(--accent-foreground);
+}
+
+.admin-canvas :where(a:not([data-ui='button']), summary):focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.admin-canvas .font-mono {
+  font-family: var(--font-geist-mono);
+}
+
+/* HeroUI-mapped utility classes for admin surfaces */
+.soft-floating-nav {
+  background: color-mix(in oklch, var(--surface) 92%, transparent);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--separator);
+}
+
+.soft-surface {
+  background: var(--surface);
+  color: var(--surface-foreground);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+.soft-well {
+  background: var(--default);
+  border: 1px solid var(--separator);
+  border-radius: var(--radius);
+}
+
+.soft-pill-active {
+  background: var(--segment);
+  color: var(--segment-foreground);
+  box-shadow: 0 1px 2px oklch(0 0 0 / 0.06);
+}
+
+.soft-pill-raised {
+  background: var(--surface);
+  color: var(--foreground);
+  border: 1px solid var(--border);
+}
+
+/* HeroUI + Everest Finance button overrides inside .admin-canvas */
+.admin-canvas [data-ui='button'] {
+  border-radius: 9999px;
+  letter-spacing: 0.01em;
+  font-weight: 500;
+  box-shadow: none;
+}
+
+.admin-canvas [data-ui='button']:focus-visible {
+  box-shadow: 0 0 0 2px var(--background), 0 0 0 4px var(--focus);
+}
+
+.admin-canvas [data-ui='button'][data-variant='default'] {
+  background: var(--warning);
+  color: var(--warning-foreground);
+  border: 1px solid var(--warning);
+}
+
+.admin-canvas [data-ui='button'][data-variant='default']:hover {
+  background: var(--gold-cta-hover);
+  border-color: var(--gold-cta-hover);
+  color: var(--warning-foreground);
+}
+
+.admin-canvas [data-ui='button'][data-variant='everest'],
+.admin-canvas [data-ui='button'][data-variant='mauve'] {
+  background: var(--accent);
+  color: var(--accent-foreground);
+  border: 1px solid var(--accent);
+}
+
+.admin-canvas [data-ui='button'][data-variant='everest']:hover,
+.admin-canvas [data-ui='button'][data-variant='mauve']:hover {
+  background: var(--everest-cta-hover);
+  border-color: var(--everest-cta-hover);
+  color: var(--accent-foreground);
+}
+
+.admin-canvas [data-ui='button'][data-variant='secondary'] {
+  background: var(--surface);
+  color: var(--accent);
+  border: 1px solid var(--border);
+}
+
+.admin-canvas [data-ui='button'][data-variant='secondary']:hover {
+  background: var(--default);
+  border-color: rgba(14, 40, 38, 0.24);
+  color: var(--accent);
+}
+
+.admin-canvas [data-ui='button'][data-variant='outline'] {
+  background: transparent;
+  color: var(--accent);
+  border: 1px solid var(--border);
+}
+
+.admin-canvas [data-ui='button'][data-variant='outline']:hover {
+  background: var(--default);
+  border-color: rgba(14, 40, 38, 0.24);
+}
+
+.admin-canvas [data-ui='button'][data-variant='ghost'] {
+  background: transparent;
+  color: var(--muted);
+  border: 1px solid transparent;
+}
+
+.admin-canvas [data-ui='button'][data-variant='ghost']:hover {
+  background: var(--default);
+  color: var(--accent);
+}
+
+.admin-canvas [data-ui='button'][data-variant='destructive'] {
+  background: var(--danger);
+  color: var(--danger-foreground);
+  border: 1px solid var(--danger);
+}
+
+.admin-canvas [data-ui='button'][data-variant='destructive']:hover {
+  background: color-mix(in oklch, var(--danger) 88%, black);
+  color: var(--danger-foreground);
 }
 
 .soft-panel:hover {

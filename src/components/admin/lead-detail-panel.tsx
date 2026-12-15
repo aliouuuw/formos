@@ -1,6 +1,8 @@
 'use client'
 
+import { Link } from '@tanstack/react-router'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { ArrowUpRight } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { toast } from 'sonner'
 
@@ -133,8 +135,9 @@ export function LeadDetailPanel({
       }
     | null
     | undefined
+  const leadCampaignId = lead ? (lead.campaignId ?? lead.form.campaignId ?? '') : ''
   const campaign = lead
-    ? getCampaignById(lead.campaignId ?? lead.form.campaignId ?? '')
+    ? (campaignsQuery.data?.find((c) => c.id === leadCampaignId) ?? getCampaignById(leadCampaignId))
     : undefined
   const deadlines = lead ? deadlinesForLead(lead, campaignsQuery.data) : undefined
   const aging = lead && deadlines ? getLeadAging(lead, deadlines) : null
@@ -149,11 +152,11 @@ export function LeadDetailPanel({
 
   return (
     <Sheet open onOpenChange={(open) => !open && onClose()}>
-      <SheetContent side="right" className="flex w-full flex-col gap-0 overflow-hidden p-0 sm:max-w-xl">
-        <SheetHeader className="space-y-3 border-b border-border px-6 py-5 text-left">
+      <SheetContent side="right" className="flex w-full flex-col gap-0 overflow-hidden bg-[#f8f6f1] p-0 sm:max-w-xl">
+        <SheetHeader className="space-y-3 border-b border-everest-green/10 bg-white px-6 py-5 text-left">
           {lead ? (
             <>
-              <SheetTitle className="truncate text-xl font-semibold tracking-tight">
+              <SheetTitle className="truncate text-xl font-semibold tracking-tight text-everest-green">
                 {lead.name ?? lead.email ?? 'Lead anonyme'}
               </SheetTitle>
               <SheetDescription>
@@ -187,36 +190,47 @@ export function LeadDetailPanel({
                     : insights.duplicateMatch === 'phone'
                       ? ' (téléphone)'
                       : ''}
-                  . Historique conservé — lead d’origine{' '}
+                  . Historique conservé, lead d’origine{' '}
                   <span className="font-mono text-[11px]">{insights.duplicateOfLeadId.slice(0, 8)}…</span>
                 </p>
               ) : null}
-              {isBulletinFormSlug(lead.form.slug) ? (
-                <Button
-                  type="button"
-                  variant="everest"
-                  size="sm"
-                  className="self-start"
-                  disabled={generateBulletinPdf.isPending}
-                  onClick={() =>
-                    generateBulletinPdf.mutate({
-                      formId: lead.form.id,
-                      submissionId: lead.submission.id,
-                    })
-                  }
+              <div className="flex flex-wrap items-center gap-2 pt-1">
+                {isBulletinFormSlug(lead.form.slug) ? (
+                  <Button
+                    type="button"
+                    variant="everest"
+                    size="sm"
+                    disabled={generateBulletinPdf.isPending}
+                    onClick={() =>
+                      generateBulletinPdf.mutate({
+                        formId: lead.form.id,
+                        submissionId: lead.submission.id,
+                      })
+                    }
+                  >
+                    {generateBulletinPdf.isPending
+                      ? 'Génération du PDF…'
+                      : 'Télécharger le bulletin PDF'}
+                  </Button>
+                ) : null}
+                <Link
+                  to="/admin/forms/$formId/submissions/$submissionId"
+                  params={{ formId: lead.form.id, submissionId: lead.submission.id }}
+                  onClick={onClose}
                 >
-                  {generateBulletinPdf.isPending
-                    ? 'Génération du PDF…'
-                    : 'Télécharger le bulletin PDF'}
-                </Button>
-              ) : null}
+                  <Button type="button" variant="secondary" size="sm">
+                    Voir la soumission
+                    <ArrowUpRight className="size-3.5" aria-hidden />
+                  </Button>
+                </Link>
+              </div>
             </>
           ) : (
             <SheetDescription>Chargement…</SheetDescription>
           )}
         </SheetHeader>
 
-        <div className="flex-1 space-y-8 overflow-y-auto px-6 py-6">
+        <div className="flex-1 space-y-6 overflow-y-auto px-6 py-6">
           {detailQuery.isError ? (
             <p className="text-sm text-destructive">Impossible de charger ce lead.</p>
           ) : null}
@@ -239,8 +253,8 @@ export function LeadDetailPanel({
                 </div>
               ) : null}
 
-              <section className="space-y-3">
-                <h3 className="text-sm font-medium text-foreground">Coordonnées</h3>
+              <section className="soft-surface space-y-3 rounded-2xl p-4">
+                <h3 className="text-xs font-semibold text-everest-green/70">Coordonnées</h3>
                 <dl className="grid gap-x-4 gap-y-3 text-sm sm:grid-cols-2">
                   <DetailItem label="Email" value={lead.email} />
                   <DetailItem label="Téléphone" value={lead.phone} />
@@ -264,11 +278,9 @@ export function LeadDetailPanel({
                 </dl>
               </section>
 
-              <Separator />
-
-              <section className="grid gap-4 sm:grid-cols-2">
+              <section className="soft-surface grid gap-4 rounded-2xl p-4 sm:grid-cols-2">
                 <div className="space-y-1.5">
-                  <Label className="text-sm font-medium">Statut</Label>
+                  <Label className="text-xs font-medium text-everest-green/70">Statut</Label>
                   <AdminSelect
                     value={lead.status}
                     onValueChange={(status) =>
@@ -279,10 +291,11 @@ export function LeadDetailPanel({
                     }
                     options={statusOptions}
                     size="default"
+                    triggerClassName="w-full"
                   />
                 </div>
                 <div className="space-y-1.5">
-                  <Label className="text-sm font-medium">Agent assigné</Label>
+                  <Label className="text-xs font-medium text-everest-green/70">Agent assigné</Label>
                   <AdminSelect
                     value={lead.assignee ?? ''}
                     onValueChange={(assignee) =>
@@ -290,19 +303,22 @@ export function LeadDetailPanel({
                     }
                     options={agentOptions}
                     size="default"
+                    triggerClassName="w-full"
                   />
                 </div>
               </section>
 
-              <section className="space-y-2">
-                <Label htmlFor="lead-notes">Notes internes</Label>
+              <section className="soft-surface space-y-2.5 rounded-2xl p-4">
+                <Label htmlFor="lead-notes" className="text-xs font-medium text-everest-green/70">
+                  Notes internes
+                </Label>
                 <Textarea
                   id="lead-notes"
                   rows={4}
                   value={notes}
                   onChange={(e) => setNotes(e.target.value)}
                   placeholder="Appel du…, documents manquants, prochain rappel…"
-                  className="bg-muted/40"
+                  className="bg-[#f8f6f1]"
                 />
                 <div className="flex justify-end">
                   <Button
@@ -317,9 +333,11 @@ export function LeadDetailPanel({
                 </div>
               </section>
 
+              <Separator className="bg-everest-green/10" />
+
               <section className="space-y-3">
-                <h3 className="text-sm font-medium text-foreground">Réponses du formulaire</h3>
-                <dl className="divide-y divide-border rounded-xl border border-border">
+                <h3 className="text-xs font-semibold text-everest-green/70">Réponses du formulaire</h3>
+                <dl className="soft-surface divide-y divide-everest-green/[0.07] rounded-2xl">
                   {lead.fields.map((field) => {
                     const raw = lead.answers[field.id]
                     const value =
@@ -327,7 +345,7 @@ export function LeadDetailPanel({
                         ? 'Signature enregistrée'
                         : typeof raw === 'string' && raw.length > 0
                           ? raw
-                          : '—'
+                          : '-'
                     return (
                       <div key={field.id} className="px-4 py-3">
                         <dt className="text-xs text-muted-foreground">{field.label}</dt>
@@ -360,7 +378,7 @@ function ContactAction({
       href={href}
       target={external ? '_blank' : undefined}
       rel={external ? 'noopener noreferrer' : undefined}
-      className={buttonVariants({ variant: 'everest', size: 'default' })}
+      className={buttonVariants({ variant: 'everest', size: 'sm' })}
     >
       {label}
     </a>

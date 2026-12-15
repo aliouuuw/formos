@@ -23,7 +23,7 @@ export function AdminLoginPage() {
     try {
       const result = await authClient.signIn.email({ email, password })
       if (result.error) throw new Error(result.error.message)
-      await navigate({ to: '/admin' })
+      await navigate({ to: '/admin/leads', search: {} as never })
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Connexion impossible')
     } finally {
