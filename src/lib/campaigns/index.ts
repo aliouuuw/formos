@@ -69,17 +69,6 @@ export function resolveFormCampaignId(form: {
   return byFormSlug.get(form.slug)?.campaign.id
 }
 
-/** Forms saved on this campaign whose slug is not in the registry binding. */
-export function extraFormsForCampaign<
-  T extends { slug: string; campaignId?: string | null; status: string },
->(campaign: { id: string; forms: Array<{ slug: string }> }, forms: T[]): T[] {
-  const slugs = new Set(campaign.forms.map((form) => form.slug))
-  return forms.filter(
-    (form) =>
-      form.campaignId === campaign.id && !slugs.has(form.slug) && form.status !== 'archived',
-  )
-}
-
 export type { CampaignConfig, CampaignFormBinding, CampaignAgent, LeadInsights, LeadRole } from '#/lib/campaigns/types'
 export { LEAD_ROLES } from '#/lib/campaigns/types'
 export { agentLabel, agentOptions, parseAgentNames, slugifyAgent } from '#/lib/campaigns/agents'

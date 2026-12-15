@@ -6,7 +6,6 @@ import { db } from '#/db/index'
 import { campaigns as campaignsTable, forms, leads } from '#/db/schema'
 import {
   agentOptions,
-  extraFormsForCampaign,
   getCampaignById,
   listCampaigns,
   resolveFormCampaignId,
@@ -85,7 +84,10 @@ async function computeMetricsByCampaign(
   const metricsMap = new Map<string, CampaignMetrics>()
   const conversionSets = new Map<string, Set<string>>()
   for (const campaign of campaigns) {
-    const formsCount = campaign.forms.length + extraFormsForCampaign(campaign, userForms).length
+    // Count real form rows only, like the forms page. Registry bindings without a row are not forms yet.
+    const formsCount = userForms.filter(
+      (form) => form.status !== 'archived' && formToCampaign.get(form.id) === campaign.id,
+    ).length
     metricsMap.set(campaign.id, { ...EMPTY_METRICS, formsCount })
     conversionSets.set(campaign.id, new Set(campaign.conversionStatuses))
   }
