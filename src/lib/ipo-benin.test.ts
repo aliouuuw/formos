@@ -20,6 +20,6 @@ describe('Bénin IPO', () => {
       [account!.id]: account!.options![0],
     })
     expect(result.ok).toBe(true)
-    expect(getCampaignByFormSlug(BENIN_IPO.formSlug)?.landingPath).toBe('/')
+    expect(getCampaignByFormSlug(BENIN_IPO.formSlug)?.landingPath).toBe('/coris-benin')
   })
 })

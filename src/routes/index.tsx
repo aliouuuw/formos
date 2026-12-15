@@ -1,16 +1,16 @@
 import { createFileRoute } from '@tanstack/react-router'
 
-import { IpoCorisBeninLanding } from '#/components/ipo/ipo-coris-benin-landing'
-import { BENIN_IPO } from '#/lib/ipo-benin'
+import { IpoTptgLanding } from '#/components/ipo/ipo-tptg-landing'
+import { TPTG_IPO } from '#/lib/ipo-tptg'
 
 export const Route = createFileRoute('/')({
-  component: IpoCorisBeninLanding,
+  component: IpoTptgLanding,
   head: () => ({
     meta: [
-      { title: `IPO Coris Bank Bénin · Everest Finance` },
+      { title: `APE TPTG Trésor Public du Togo · Everest Finance` },
       {
         name: 'description',
-        content: `Devenez actionnaire de ${BENIN_IPO.bankName} à ${BENIN_IPO.sharePriceFcfa.toLocaleString('fr-FR')} FCFA par action. Souscription du 7 au ${BENIN_IPO.subscriptionEnd} avec EVEREST Finance.`,
+        content: `Obligations ${TPTG_IPO.emission1Label} et ${TPTG_IPO.emission2Label}. Souscription du ${TPTG_IPO.subscriptionStart} au ${TPTG_IPO.subscriptionEnd} à ${TPTG_IPO.bondPriceFcfa.toLocaleString('fr-FR')} FCFA l'obligation avec EVEREST Finance.`,
       },
       { name: 'theme-color', content: '#012d2a' },
     ],

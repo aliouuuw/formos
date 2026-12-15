@@ -1,9 +1,15 @@
 import { bridgeBankIpoCampaign } from '#/lib/campaigns/bridge-bank-ipo'
 import { corisBankIpoCampaign } from '#/lib/campaigns/coris-bank-ipo'
 import { corisBankBeninIpoCampaign } from '#/lib/campaigns/coris-bank-benin-ipo'
+import { tptgTogoApeCampaign } from '#/lib/campaigns/tptg-togo-ape'
 import type { CampaignConfig, CampaignFormBinding } from '#/lib/campaigns/types'
 
-const CAMPAIGNS: CampaignConfig[] = [corisBankBeninIpoCampaign, corisBankIpoCampaign, bridgeBankIpoCampaign]
+const CAMPAIGNS: CampaignConfig[] = [
+  tptgTogoApeCampaign,
+  corisBankBeninIpoCampaign,
+  corisBankIpoCampaign,
+  bridgeBankIpoCampaign,
+]
 
 const byId = new Map(CAMPAIGNS.map((c) => [c.id, c]))
 const byFormSlug = new Map<string, { campaign: CampaignConfig; form: CampaignFormBinding }>()
@@ -78,6 +84,7 @@ export {
   CORIS_BANK_BENIN_IPO_CAMPAIGN_ID,
   corisBankBeninIpoCampaign,
 } from '#/lib/campaigns/coris-bank-benin-ipo'
+export { TPTG_TOGO_APE_CAMPAIGN_ID, tptgTogoApeCampaign } from '#/lib/campaigns/tptg-togo-ape'
 
 export function slugifyCampaignId(value: string): string {
   return (

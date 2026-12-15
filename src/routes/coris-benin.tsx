@@ -1,8 +1,18 @@
-import { createFileRoute, redirect } from '@tanstack/react-router'
+import { createFileRoute } from '@tanstack/react-router'
 
-/** The Bénin page moved to /: links already shared keep working, UTMs kept. */
+import { IpoCorisBeninLanding } from '#/components/ipo/ipo-coris-benin-landing'
+import { BENIN_IPO } from '#/lib/ipo-benin'
+
 export const Route = createFileRoute('/coris-benin')({
-  beforeLoad: ({ location }) => {
-    throw redirect({ href: `/${location.searchStr}`, statusCode: 301 })
-  },
+  component: IpoCorisBeninLanding,
+  head: () => ({
+    meta: [
+      { title: `IPO Coris Bank Bénin · Everest Finance` },
+      {
+        name: 'description',
+        content: `Devenez actionnaire de ${BENIN_IPO.bankName} à ${BENIN_IPO.sharePriceFcfa.toLocaleString('fr-FR')} FCFA par action. Souscription du 7 au ${BENIN_IPO.subscriptionEnd} avec EVEREST Finance.`,
+      },
+      { name: 'theme-color', content: '#012d2a' },
+    ],
+  }),
 })
