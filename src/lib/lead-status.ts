@@ -26,7 +26,8 @@ export const LEAD_STATUS_VARIANT: Record<
   LeadStatus,
   'mauve' | 'everest' | 'default' | 'secondary' | 'outline'
 > = {
-  new: 'mauve',
+  // Gold = waits for an action, like the « en retard » figure. Red stays for errors.
+  new: 'default',
   contacted: 'everest',
   rdv: 'default',
   souscrit: 'everest',

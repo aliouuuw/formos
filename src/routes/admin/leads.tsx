@@ -1,4 +1,4 @@
-import { createFileRoute, Link } from '@tanstack/react-router'
+import { createFileRoute, useNavigate } from '@tanstack/react-router'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useDeferredValue, useEffect, useMemo, useState } from 'react'
 import { toast } from 'sonner'
@@ -6,14 +6,12 @@ import { toast } from 'sonner'
 import { LeadDetailPanel } from '#/components/admin/lead-detail-panel'
 import {
   agentOptionsForLead,
-  CampaignSegment,
   LeadsBulkBar,
   LeadsInsightsCollapsible,
   LeadsPagination,
   LeadsSummaryBar,
   LeadsTable,
   LeadsToolbar,
-  LeadViewSegment,
 } from '#/components/admin/leads-workspace'
 import { EmptyState } from '#/components/empty-state'
 import { PageHeader } from '#/components/page-header'
@@ -27,15 +25,51 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from '#/components/ui/alert-dialog'
-import { Button } from '#/components/ui/button'
-import { Panel, PanelBody } from '#/components/ui/panel'
+import { Button, Panel, PanelBody } from '#/components/ui'
 import type { LeadStatus } from '#/lib/form-types'
 import { getCampaignById, listCampaigns } from '#/lib/campaigns'
-import { LEAD_UNASSIGNED, type LeadListSort } from '#/lib/lead-admin'
+import { LEAD_LIST_SORTS, LEAD_UNASSIGNED, type LeadListSort } from '#/lib/lead-admin'
 import { LEAD_PIPELINE_STATUSES, LEAD_STATUS_LABELS } from '#/lib/lead-status'
 import { client, orpc } from '#/orpc/client'
 
-export const Route = createFileRoute('/admin/leads')({ component: LeadsPage })
+type LeadsSearch = {
+  campaign?: string
+  status?: LeadStatus | 'all'
+  assignee?: string
+  q?: string
+  sort?: LeadListSort
+  page?: number
+  aged?: boolean
+  lead?: string
+}
+
+const VALID_STATUSES = new Set<string>([...LEAD_PIPELINE_STATUSES, 'archived', 'all'])
+const VALID_SORTS = new Set<string>(LEAD_LIST_SORTS)
+/** Statuses every campaign config counts as a conversion (see `conversionStatuses`). */
+const CONVERSION_STATUSES = new Set<string>(['souscrit', 'won'])
+
+export const Route = createFileRoute('/admin/leads')({
+  validateSearch: (search: Record<string, unknown>): LeadsSearch => {
+    const pageRaw = typeof search.page === 'number' ? search.page : Number(search.page)
+    return {
+      campaign: typeof search.campaign === 'string' && search.campaign ? search.campaign : undefined,
+      status:
+        typeof search.status === 'string' && VALID_STATUSES.has(search.status)
+          ? (search.status as LeadStatus | 'all')
+          : undefined,
+      assignee: typeof search.assignee === 'string' && search.assignee ? search.assignee : undefined,
+      q: typeof search.q === 'string' && search.q ? search.q : undefined,
+      sort:
+        typeof search.sort === 'string' && VALID_SORTS.has(search.sort)
+          ? (search.sort as LeadListSort)
+          : undefined,
+      page: Number.isFinite(pageRaw) && pageRaw > 1 ? Math.floor(pageRaw) : undefined,
+      aged: search.aged === true || search.aged === 'true' ? true : undefined,
+      lead: typeof search.lead === 'string' && search.lead ? search.lead : undefined,
+    }
+  },
+  component: LeadsPage,
+})
 
 function downloadCsv(csv: string, filename: string) {
   const blob = new Blob([csv], { type: 'text/csv;charset=utf-8' })
@@ -65,19 +99,51 @@ type PendingLeadAction =
 
 function LeadsPage() {
   const queryClient = useQueryClient()
-  const [statusFilter, setStatusFilter] = useState<LeadStatus | 'all'>('all')
-  const defaultCampaignId = listCampaigns()[0]?.id
-  const [campaignId, setCampaignId] = useState<string | 'all'>(defaultCampaignId ?? 'all')
-  const [assigneeFilter, setAssigneeFilter] = useState<string>('all')
-  const [search, setSearch] = useState('')
-  const deferredSearch = useDeferredValue(search.trim())
-  const [sort, setSort] = useState<LeadListSort>('created_desc')
-  const [page, setPage] = useState(1)
-  const [agedOnly, setAgedOnly] = useState(false)
-  const [selectedLeadId, setSelectedLeadId] = useState<string | null>(null)
+  const navigate = useNavigate()
+  const urlSearch = Route.useSearch()
+
+  const campaignId: string | 'all' = urlSearch.campaign ?? 'all'
+  const statusFilter: LeadStatus | 'all' = urlSearch.status ?? 'all'
+  const assigneeFilter = urlSearch.assignee ?? 'all'
+  const sort: LeadListSort = urlSearch.sort ?? 'created_desc'
+  const page = urlSearch.page ?? 1
+  const agedOnly = Boolean(urlSearch.aged)
+  const selectedLeadId = urlSearch.lead ?? null
+
+  const [searchInput, setSearchInput] = useState(urlSearch.q ?? '')
+  const deferredSearch = useDeferredValue(searchInput.trim())
   const [exporting, setExporting] = useState(false)
   const [selectedIds, setSelectedIds] = useState<Set<string>>(() => new Set())
   const [pendingAction, setPendingAction] = useState<PendingLeadAction | null>(null)
+
+  useEffect(() => {
+    setSearchInput(urlSearch.q ?? '')
+  }, [urlSearch.q])
+
+  const updateSearch = (patch: Partial<LeadsSearch>) => {
+    void navigate({
+      to: '/admin/leads',
+      search: (prev) => {
+        const merged: LeadsSearch = { ...prev, ...patch }
+        return {
+          campaign: merged.campaign && merged.campaign !== 'all' ? merged.campaign : undefined,
+          status: merged.status && merged.status !== 'all' ? merged.status : undefined,
+          assignee: merged.assignee && merged.assignee !== 'all' ? merged.assignee : undefined,
+          q: merged.q?.trim() ? merged.q.trim() : undefined,
+          sort: merged.sort && merged.sort !== 'created_desc' ? merged.sort : undefined,
+          page: merged.page && merged.page > 1 ? merged.page : undefined,
+          aged: merged.aged ? true : undefined,
+          lead: merged.lead || undefined,
+        }
+      },
+      replace: true,
+    })
+  }
+
+  useEffect(() => {
+    if ((urlSearch.q ?? '') === deferredSearch) return
+    updateSearch({ q: deferredSearch || undefined, page: 1 })
+  }, [deferredSearch])
 
   const pageSize = 50
 
@@ -132,7 +198,8 @@ function LeadsPage() {
       ]
     }
     const fromApi = campaignsQuery.data?.flatMap((c) => c.agentOptions.filter((o) => o.value))
-    return [{ value: '', label: 'Non assigné' }, ...(fromApi ?? [])]
+    const uniqueAgents = new Map(fromApi?.map((agent) => [agent.value, agent]))
+    return [{ value: '', label: 'Non assigné' }, ...uniqueAgents.values()]
   }, [selectedCampaign, campaignsQuery.data])
 
   const assigneeFilterOptions = useMemo(() => {
@@ -167,10 +234,25 @@ function LeadsPage() {
     await queryClient.invalidateQueries({ queryKey: orpc.leads.insights.key() })
   }
 
+  const [celebrateId, setCelebrateId] = useState<string | null>(null)
+  useEffect(() => {
+    if (!celebrateId) return
+    const timer = window.setTimeout(() => setCelebrateId(null), 1900)
+    return () => window.clearTimeout(timer)
+  }, [celebrateId])
+
   const updateStatusMutation = useMutation(
     orpc.leads.updateStatus.mutationOptions({
-      onSuccess: async () => {
+      onSuccess: async (_result, variables) => {
         await invalidateLeadQueries()
+        if (CONVERSION_STATUSES.has(variables.status)) {
+          setCelebrateId(variables.id)
+          const lead = leads.find((item) => item.id === variables.id)
+          toast.success(`${LEAD_STATUS_LABELS[variables.status]}: ${lead ? leadLabel(lead) : 'lead'}`, {
+            description: 'Compté dans les conversions de la campagne.',
+          })
+          return
+        }
         toast.success('Statut mis à jour')
       },
       onError: (err) => {
@@ -237,7 +319,7 @@ function LeadsPage() {
     orpc.leads.delete.mutationOptions({
       onSuccess: async () => {
         await invalidateLeadQueries()
-        setSelectedLeadId(null)
+        updateSearch({ lead: undefined })
         setPendingAction(null)
         toast.success('Lead supprimé')
       },
@@ -290,8 +372,6 @@ function LeadsPage() {
   useEffect(() => {
     setSelectedIds(new Set())
   }, [filterKey])
-
-  const resetPage = () => setPage(1)
 
   const pageIds = leads.map((l) => l.id)
   const allPageSelected =
@@ -438,206 +518,217 @@ function LeadsPage() {
     form?: { slug?: string; campaignId?: string | null } | null
   }) => {
     const id = lead.campaignId ?? lead.form?.campaignId
-    if (id) return getCampaignById(id)
+    if (id) return campaigns.find((campaign) => campaign.id === id)
     if (lead.form?.slug) {
-      return listCampaigns().find((c) => c.forms.some((f) => f.slug === lead.form?.slug))
+      return campaigns.find((c) => c.forms.some((f) => f.slug === lead.form?.slug))
     }
     return undefined
   }
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-6">
       <PageHeader
         title="Leads"
-        description="Suivi des prospects par campagne, assignation et relances."
+        description={
+          selectedCampaign
+            ? `Suivi des prospects de ${selectedCampaign.name}.`
+            : 'Suivez les prospects et organisez les relances.'
+        }
+        meta={
+          stats ? (
+            <LeadsSummaryBar
+              stats={stats}
+              unassignedActive={assigneeFilter === LEAD_UNASSIGNED}
+              agedActive={agedOnly}
+              onUnassigned={() => {
+                updateSearch({
+                  assignee: assigneeFilter === LEAD_UNASSIGNED ? 'all' : LEAD_UNASSIGNED,
+                  aged: false,
+                  page: 1,
+                })
+              }}
+              onAged={() => {
+                updateSearch({
+                  aged: !agedOnly,
+                  status: !agedOnly ? 'all' : statusFilter,
+                  page: 1,
+                })
+              }}
+            />
+          ) : null
+        }
         actions={
-          <div className="flex flex-wrap gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             <Button
-              variant="default"
+              variant="secondary"
               size="sm"
               disabled={exporting || total === 0}
               onClick={() => void handleExport()}
             >
               {exporting ? 'Export…' : 'Exporter CSV'}
             </Button>
-            <Link to="/admin/parametres">
-              <Button variant="mauve" size="sm">
-                Paramètres
-              </Button>
-            </Link>
           </div>
         }
       />
 
-      <CampaignSegment
-        campaigns={campaigns.map((c) => ({ id: c.id, shortName: c.shortName }))}
-        campaignId={campaignId}
-        onChange={(id) => {
-          setCampaignId(id)
-          resetPage()
-        }}
-      />
 
-      {stats ? (
-        <LeadsSummaryBar
-          stats={stats}
-          onUnassigned={() => {
-            setAssigneeFilter(LEAD_UNASSIGNED)
-            setAgedOnly(false)
-            resetPage()
+      <Panel className="overflow-hidden">
+        <LeadsToolbar
+          search={searchInput}
+          onSearchChange={(value) => {
+            setSearchInput(value)
           }}
-          onAged={() => {
-            setAgedOnly(true)
-            setStatusFilter('all')
-            resetPage()
+          archived={statusFilter === 'archived'}
+          archivedCount={stats?.archived}
+          onArchivedChange={(archived) => {
+            updateSearch({
+              status: archived ? 'archived' : 'all',
+              aged: false,
+              page: 1,
+            })
+            setSelectedIds(new Set())
+          }}
+          statusFilter={statusFilter}
+          onStatusFilterChange={(value) => {
+            updateSearch({ status: value, aged: false, page: 1 })
+          }}
+          assigneeFilter={assigneeFilter}
+          onAssigneeFilterChange={(value) => {
+            updateSearch({ assignee: value, page: 1 })
+          }}
+          assigneeOptions={assigneeFilterOptions}
+          sort={sort}
+          onSortChange={(value) => {
+            updateSearch({ sort: value, page: 1 })
+          }}
+          agedOnly={agedOnly}
+          onResetFilters={() => {
+            setSearchInput('')
+            updateSearch({
+              q: undefined,
+              status: statusFilter === 'archived' ? 'archived' : 'all',
+              assignee: 'all',
+              sort: 'created_desc',
+              aged: false,
+              page: 1,
+            })
+          }}
+          onAgedOnlyChange={(value) => {
+            updateSearch({
+              aged: value,
+              status: value ? 'all' : statusFilter,
+              page: 1,
+            })
           }}
         />
-      ) : null}
+
+        <LeadsBulkBar
+          selectedCount={selectedIds.size}
+          pageCount={pageIds.length}
+          allPageSelected={allPageSelected}
+          statusOptions={statusOptions}
+          agentOptions={agentOptions}
+          archivedView={statusFilter === 'archived'}
+          busy={bulkBusy}
+          onTogglePage={toggleSelectAllPage}
+          onClear={() => setSelectedIds(new Set())}
+          onBulkStatus={(status) =>
+            bulkStatusMutation.mutate({ ids: selectedIdList, status })
+          }
+          onBulkAssignee={(assignee) =>
+            bulkAssigneeMutation.mutate({ ids: selectedIdList, assignee })
+          }
+          onExportSelected={() => void handleExportSelected()}
+          onArchiveSelected={() =>
+            setPendingAction({
+              type: 'archive',
+              ids: selectedIdList,
+              name: `${selectedIdList.length} leads sélectionnés`,
+            })
+          }
+          onRestoreSelected={() =>
+            setPendingAction({
+              type: 'restore',
+              ids: selectedIdList,
+              name: `${selectedIdList.length} leads sélectionnés`,
+            })
+          }
+          onDeleteSelected={() =>
+            setPendingAction({
+              type: 'delete',
+              ids: selectedIdList,
+              name: `${selectedIdList.length} leads sélectionnés`,
+            })
+          }
+        />
+
+        {leadsQuery.isLoading ? (
+          <PanelBody className="py-12 text-sm text-text-secondary">Chargement des leads…</PanelBody>
+        ) : leads.length === 0 ? (
+          <div className="px-6 py-12">
+            <EmptyState
+              className="border-0 bg-transparent shadow-none"
+              title={statusFilter === 'archived' ? 'Aucun lead archivé' : 'Aucun lead dans cette vue'}
+              description={
+                statusFilter === 'archived'
+                  ? 'Les leads archivés depuis le menu Actions apparaîtront ici.'
+                  : selectedCampaign
+                    ? `Publiez les formulaires de « ${selectedCampaign.shortName ?? selectedCampaign.name} » et partagez la landing avec des UTMs.`
+                    : 'Créez ou publiez des formulaires, puis partagez-les avec des liens UTM.'
+              }
+            />
+          </div>
+        ) : (
+          <>
+            <LeadsTable
+              leads={leads}
+              intentLabels={intentLabels}
+              campaignLabel={(lead) => selectedCampaign ? undefined : resolveLeadCampaign(lead)?.shortName}
+              agentOptions={agentOptions}
+              campaigns={campaignsQuery.data}
+              selectedIds={selectedIds}
+              onToggleSelect={toggleSelect}
+              onToggleSelectAll={toggleSelectAllPage}
+              onOpen={(id) => updateSearch({ lead: id })}
+              onStatusChange={(id, status) => updateStatusMutation.mutate({ id, status })}
+              celebrateId={celebrateId}
+              onAssigneeChange={(id, assignee) =>
+                updateAssigneeMutation.mutate({ id, assignee })
+              }
+              onExportCsv={(id) => void handleExportOne(id)}
+              onDownloadPdf={(lead) => void handleDownloadPdf(lead)}
+              onArchive={(id) => {
+                const lead = leads.find((item) => item.id === id)
+                if (!lead) return
+                setPendingAction({ type: 'archive', ids: [id], name: leadLabel(lead) })
+              }}
+              onRestore={(id) => {
+                const lead = leads.find((item) => item.id === id)
+                if (!lead) return
+                setPendingAction({ type: 'restore', ids: [id], name: leadLabel(lead) })
+              }}
+              onDelete={(id) => {
+                const lead = leads.find((item) => item.id === id)
+                if (!lead) return
+                setPendingAction({ type: 'delete', ids: [id], name: leadLabel(lead) })
+              }}
+            />
+            <LeadsPagination
+              page={page}
+              pageSize={pageSize}
+              total={total}
+              hasMore={hasMore}
+              isFetching={leadsQuery.isFetching}
+              onPrevious={() => updateSearch({ page: Math.max(1, page - 1) })}
+              onNext={() => updateSearch({ page: page + 1 })}
+            />
+          </>
+        )}
+      </Panel>
 
       {insights && campaignId !== 'all' ? (
         <LeadsInsightsCollapsible insights={insights} campaignId={campaignId} />
       ) : null}
-
-      <LeadViewSegment
-        archived={statusFilter === 'archived'}
-        archivedCount={stats?.archived}
-        onChange={(archived) => {
-          setStatusFilter(archived ? 'archived' : 'all')
-          setAgedOnly(false)
-          setSelectedIds(new Set())
-          resetPage()
-        }}
-      />
-
-      {leadsQuery.isLoading ? (
-        <Panel>
-          <PanelBody className="py-12 text-sm text-night-60">Chargement des leads…</PanelBody>
-        </Panel>
-      ) : leads.length === 0 ? (
-        <EmptyState
-          title={statusFilter === 'archived' ? 'Aucun lead archivé' : 'Aucun lead dans cette vue'}
-          description={
-            statusFilter === 'archived'
-              ? 'Les leads archivés depuis le menu Actions apparaîtront ici.'
-              : selectedCampaign
-              ? `Publiez les formulaires de « ${selectedCampaign.shortName ?? selectedCampaign.name} » et partagez la landing avec des UTMs.`
-              : 'Créez ou publiez des formulaires, puis partagez-les avec des liens UTM.'
-          }
-        />
-      ) : (
-        <Panel className="overflow-hidden">
-          <LeadsToolbar
-            search={search}
-            onSearchChange={(value) => {
-              setSearch(value)
-              resetPage()
-            }}
-            statusFilter={statusFilter}
-            onStatusFilterChange={(value) => {
-              setStatusFilter(value)
-              setAgedOnly(false)
-              resetPage()
-            }}
-            assigneeFilter={assigneeFilter}
-            onAssigneeFilterChange={(value) => {
-              setAssigneeFilter(value)
-              resetPage()
-            }}
-            assigneeOptions={assigneeFilterOptions}
-            sort={sort}
-            onSortChange={(value) => {
-              setSort(value)
-              resetPage()
-            }}
-            agedOnly={agedOnly}
-            onAgedOnlyChange={(value) => {
-              setAgedOnly(value)
-              if (value) setStatusFilter('all')
-              resetPage()
-            }}
-          />
-          <LeadsBulkBar
-            selectedCount={selectedIds.size}
-            pageCount={pageIds.length}
-            allPageSelected={allPageSelected}
-            statusOptions={statusOptions}
-            agentOptions={agentOptions}
-            archivedView={statusFilter === 'archived'}
-            busy={bulkBusy}
-            onTogglePage={toggleSelectAllPage}
-            onClear={() => setSelectedIds(new Set())}
-            onBulkStatus={(status) =>
-              bulkStatusMutation.mutate({ ids: selectedIdList, status })
-            }
-            onBulkAssignee={(assignee) =>
-              bulkAssigneeMutation.mutate({ ids: selectedIdList, assignee })
-            }
-            onExportSelected={() => void handleExportSelected()}
-            onArchiveSelected={() =>
-              setPendingAction({
-                type: 'archive',
-                ids: selectedIdList,
-                name: `${selectedIdList.length} leads sélectionnés`,
-              })
-            }
-            onRestoreSelected={() =>
-              setPendingAction({
-                type: 'restore',
-                ids: selectedIdList,
-                name: `${selectedIdList.length} leads sélectionnés`,
-              })
-            }
-            onDeleteSelected={() =>
-              setPendingAction({
-                type: 'delete',
-                ids: selectedIdList,
-                name: `${selectedIdList.length} leads sélectionnés`,
-              })
-            }
-          />
-          <LeadsTable
-            leads={leads}
-            intentLabels={intentLabels}
-            resolveCampaign={resolveLeadCampaign}
-            agentOptions={agentOptions}
-            campaigns={campaignsQuery.data}
-            selectedIds={selectedIds}
-            onToggleSelect={toggleSelect}
-            onToggleSelectAll={toggleSelectAllPage}
-            onOpen={setSelectedLeadId}
-            onStatusChange={(id, status) => updateStatusMutation.mutate({ id, status })}
-            onAssigneeChange={(id, assignee) =>
-              updateAssigneeMutation.mutate({ id, assignee })
-            }
-            onExportCsv={(id) => void handleExportOne(id)}
-            onDownloadPdf={(lead) => void handleDownloadPdf(lead)}
-            onArchive={(id) => {
-              const lead = leads.find((item) => item.id === id)
-              if (!lead) return
-              setPendingAction({ type: 'archive', ids: [id], name: leadLabel(lead) })
-            }}
-            onRestore={(id) => {
-              const lead = leads.find((item) => item.id === id)
-              if (!lead) return
-              setPendingAction({ type: 'restore', ids: [id], name: leadLabel(lead) })
-            }}
-            onDelete={(id) => {
-              const lead = leads.find((item) => item.id === id)
-              if (!lead) return
-              setPendingAction({ type: 'delete', ids: [id], name: leadLabel(lead) })
-            }}
-          />
-          <LeadsPagination
-            page={page}
-            pageSize={pageSize}
-            total={total}
-            hasMore={hasMore}
-            isFetching={leadsQuery.isFetching}
-            onPrevious={() => setPage((p) => Math.max(1, p - 1))}
-            onNext={() => setPage((p) => p + 1)}
-          />
-        </Panel>
-      )}
 
       {selectedLeadId ? (
         <LeadDetailPanel
@@ -649,7 +740,7 @@ function LeadsPage() {
             agentOptions,
             campaignsQuery.data,
           )}
-          onClose={() => setSelectedLeadId(null)}
+          onClose={() => updateSearch({ lead: undefined })}
         />
       ) : null}
 

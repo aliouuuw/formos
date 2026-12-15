@@ -1,18 +1,23 @@
-import * as React from 'react'
+import type * as React from 'react'
 
 import { cn } from '#/lib/utils'
 
-/** Admin / product surface — soft green hairline + green-tinted lift (Everest Summit) */
+/** HeroUI-style crisp surface container */
 export function Panel({
   className,
   innerClassName,
+  hoverable = false,
   children,
   ...props
-}: React.ComponentProps<'div'> & { innerClassName?: string }) {
+}: React.ComponentProps<'div'> & {
+  innerClassName?: string
+  hoverable?: boolean
+}) {
   return (
     <div
       className={cn(
-        'overflow-hidden rounded-2xl border border-everest-green/10 bg-card text-card-foreground shadow-[0_8px_24px_rgba(1,45,42,0.06)]',
+        'surface surface--default overflow-hidden rounded-[var(--radius)] border border-[var(--border)] bg-[var(--surface)] text-[var(--surface-foreground)]',
+        hoverable && 'transition-colors duration-150 hover:border-[var(--foreground)]/25',
         className,
       )}
       {...props}
@@ -28,7 +33,22 @@ export function PanelHeader({
 }: React.ComponentProps<'div'>) {
   return (
     <div
-      className={cn('border-b border-everest-green/10 px-6 py-5 sm:px-8', className)}
+      className={cn('border-b border-[var(--separator)] px-5 py-4 sm:px-6', className)}
+      {...props}
+    />
+  )
+}
+
+export function PanelToolbar({
+  className,
+  ...props
+}: React.ComponentProps<'div'>) {
+  return (
+    <div
+      className={cn(
+        'flex flex-col gap-3 border-b border-[var(--separator)] bg-[var(--surface-secondary)] px-4 py-3 sm:px-5 lg:flex-row lg:items-center lg:justify-between',
+        className,
+      )}
       {...props}
     />
   )
@@ -38,5 +58,5 @@ export function PanelBody({
   className,
   ...props
 }: React.ComponentProps<'div'>) {
-  return <div className={cn('px-6 py-5 sm:px-8', className)} {...props} />
+  return <div className={cn('px-5 py-4 sm:px-6 sm:py-5', className)} {...props} />
 }

@@ -139,7 +139,7 @@ export function classifySubmission(input: {
 
 export function formatLeadSource(
   utmSource: string | null | undefined,
-  campaign?: CampaignConfig | null,
+  campaign?: Pick<CampaignConfig, 'sourceLabels'> | null,
 ): string {
   if (!utmSource) return 'Direct'
   if (campaign?.sourceLabels[utmSource]) return campaign.sourceLabels[utmSource]

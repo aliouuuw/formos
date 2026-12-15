@@ -7,7 +7,7 @@ export const Route = createFileRoute('/admin/login')({
   beforeLoad: async () => {
     const session = await getSession()
     if (session?.user) {
-      throw redirect({ to: '/admin' })
+      throw redirect({ to: '/admin/leads', search: {} as never })
     }
   },
   component: AdminLoginPage,

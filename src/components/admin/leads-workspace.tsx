@@ -1,19 +1,20 @@
 'use client'
 
 import type { ReactNode } from 'react'
+import { useState } from 'react'
 import {
-  Archive,
-  ChevronDown,
-  Download,
-  Eye,
-  FileDown,
-  ListChecks,
-  MoreHorizontal,
-  RotateCcw,
-  Trash2,
-  UserRoundCog,
-  X,
-} from 'lucide-react'
+  Archive02Icon,
+  ArrowDown01Icon,
+  Cancel01Icon,
+  Delete02Icon,
+  Download01Icon,
+  FileDownloadIcon,
+  MoreHorizontalIcon,
+  RotateLeft01Icon,
+  SlidersHorizontalIcon,
+  Task01Icon,
+  UserSettings01Icon,
+} from '@hugeicons/core-free-icons'
 
 import type { LeadStatus } from '#/lib/form-types'
 import type { LeadListSort } from '#/lib/lead-admin'
@@ -22,14 +23,11 @@ import {
   deadlinesForLead,
   duplicateMatchLabel,
   getLeadAging,
-  investorProfile,
   LEAD_LIST_SORTS,
-  securitiesAccount,
 } from '#/lib/lead-admin'
-import type { CampaignConfig } from '#/lib/campaigns/types'
 import { isBulletinFormSlug } from '#/lib/ipo-bulletin'
 import { LEAD_PIPELINE_STATUSES, LEAD_STATUS_LABELS } from '#/lib/lead-status'
-import { adviserLabel, formatLeadSource } from '#/lib/leads'
+import { adviserLabel } from '#/lib/leads'
 import { AdminSelect } from '#/components/admin/admin-select'
 import { Badge } from '#/components/ui/badge'
 import { Button } from '#/components/ui/button'
@@ -44,7 +42,9 @@ import {
   DropdownMenuSubTrigger,
   DropdownMenuTrigger,
 } from '#/components/ui/dropdown-menu'
-import { Input } from '#/components/ui/input'
+import { Icon } from '#/components/ui/icon'
+import { SearchInput } from '#/components/ui/search-input'
+import { SegmentedControl } from '#/components/ui/segmented-control'
 import {
   Table,
   TableBody,
@@ -53,7 +53,7 @@ import {
   TableHeader,
   TableRow,
 } from '#/components/ui/table'
-import { ToggleGroup, ToggleGroupItem } from '#/components/ui/toggle-group'
+import { MastheadFigure } from '#/components/page-header'
 import { cn } from '#/lib/utils'
 
 type LeadRow = {
@@ -90,93 +90,47 @@ const SORT_LABELS: Record<LeadListSort, string> = {
 
 export function LeadsSummaryBar({
   stats,
+  unassignedActive,
+  agedActive,
   onUnassigned,
   onAged,
 }: {
   stats: {
     total: number
-    byStatus: Record<string, number>
     converted?: number
     subscribed?: number
     conversionRate: number
     unassigned?: number
     aged?: number
   }
+  unassignedActive?: boolean
+  agedActive?: boolean
   onUnassigned: () => void
   onAged: () => void
 }) {
   const converted = stats.converted ?? stats.subscribed ?? 0
-  const nouveaux = stats.byStatus.new ?? 0
-  const enCours = (stats.byStatus.contacted ?? 0) + (stats.byStatus.rdv ?? 0)
   const unassigned = stats.unassigned ?? 0
   const aged = stats.aged ?? 0
 
   return (
-    <div className="flex flex-wrap items-stretch divide-x divide-everest-green/10 overflow-hidden rounded-2xl border border-everest-green/10 bg-card shadow-[0_8px_24px_rgba(1,45,42,0.06)]">
-      <Metric label="Total" value={String(stats.total)} />
-      <Metric label="Nouveaux" value={String(nouveaux)} tone={nouveaux > 0 ? 'green' : 'default'} />
-      <Metric label="En cours" value={String(enCours)} />
-      <Metric label="Convertis" value={`${converted} (${stats.conversionRate}%)`} tone="gold" />
-      <Metric
-        label="Non assignés"
-        value={String(unassigned)}
-        onClick={onUnassigned}
-        tone={unassigned > 0 ? 'green' : 'default'}
-      />
-      <Metric
-        label="Délais dépassés"
-        value={String(aged)}
-        onClick={onAged}
-        tone={aged > 0 ? 'mauve' : 'default'}
-      />
-    </div>
-  )
-}
-
-function Metric({
-  label,
-  value,
-  onClick,
-  tone = 'default',
-}: {
-  label: string
-  value: string
-  onClick?: () => void
-  tone?: 'default' | 'green' | 'gold' | 'mauve'
-}) {
-  const body = (
     <>
-      <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-everest-green/55">
-        {label}
-      </p>
-      <p
-        className={cn(
-          'mt-1.5 text-lg font-semibold tabular-nums tracking-tight',
-          tone === 'gold' && 'text-gold-cta',
-          tone === 'green' && 'text-everest-green',
-          tone === 'mauve' && 'text-mauve',
-          tone === 'default' && 'text-night-80',
-        )}
-      >
-        {value}
-      </p>
+      <MastheadFigure value={stats.total} label={stats.total === 1 ? 'lead actif' : 'leads actifs'} />
+      <MastheadFigure value={converted} label={`convertis · ${stats.conversionRate} %`} />
+      <MastheadFigure
+        value={aged}
+        label="en retard"
+        tone={aged > 0 ? 'alert' : undefined}
+        onClick={onAged}
+        pressed={Boolean(agedActive)}
+      />
+      <MastheadFigure
+        value={unassigned}
+        label={unassigned === 1 ? 'non assigné' : 'non assignés'}
+        onClick={onUnassigned}
+        pressed={Boolean(unassignedActive)}
+      />
     </>
   )
-
-  const className = cn(
-    'min-w-30 flex-1 px-4 py-3.5 text-left sm:px-5',
-    onClick && 'transition-colors duration-200 hover:bg-everest-green/5',
-  )
-
-  if (onClick) {
-    return (
-      <button type="button" className={className} onClick={onClick}>
-        {body}
-      </button>
-    )
-  }
-
-  return <div className={className}>{body}</div>
 }
 
 export function LeadsInsightsCollapsible({
@@ -200,20 +154,20 @@ export function LeadsInsightsCollapsible({
   if (!hasData) return null
 
   return (
-    <div className="overflow-hidden rounded-2xl border border-everest-green/10 bg-everest-green/[0.03] shadow-[0_8px_24px_rgba(1,45,42,0.04)]">
+    <div className="overflow-hidden rounded-[var(--radius-xl)] border border-border bg-card">
       <details className="group">
-        <summary className="cursor-pointer list-none px-4 py-3 text-sm font-medium text-everest-green marker:content-none [&::-webkit-details-marker]:hidden">
+        <summary className="cursor-pointer list-none px-5 py-3.5 text-sm font-medium text-everest-green marker:content-none [&::-webkit-details-marker]:hidden">
           <span className="flex items-center justify-between gap-3">
             <span>Répartition campagne</span>
-            <span className="text-xs font-normal text-everest-green/55 group-open:hidden">
+            <span className="text-xs font-normal text-everest-green/60 group-open:hidden">
               Afficher
             </span>
-            <span className="hidden text-xs font-normal text-everest-green/55 group-open:inline">
+            <span className="hidden text-xs font-normal text-everest-green/60 group-open:inline">
               Masquer
             </span>
           </span>
         </summary>
-        <div className="grid gap-px border-t border-everest-green/10 bg-everest-green/10 sm:grid-cols-2 lg:grid-cols-5">
+        <div className="grid gap-px border-t border-everest-green/[0.08] bg-everest-green/[0.07] sm:grid-cols-2 lg:grid-cols-5">
           <InsightBlock title="Montants" entries={insights.amountBuckets} />
           <InsightBlock title="Canaux" entries={insights.channels} />
           <InsightBlock title="Profils" entries={insights.profiles ?? {}} />
@@ -245,12 +199,10 @@ function InsightBlock({
 }) {
   const rows = Object.entries(entries).sort((a, b) => b[1] - a[1]).slice(0, 5)
   return (
-    <div className="bg-card px-4 py-3">
-      <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-everest-green/55">
-        {title}
-      </p>
+    <div className="bg-card px-4 py-3.5">
+      <p className="text-[11px] font-medium text-everest-green/60">{title}</p>
       {rows.length === 0 ? (
-        <p className="mt-2 text-sm text-everest-green/40">—</p>
+        <p className="mt-2 text-sm text-everest-green/40">-</p>
       ) : (
         <ul className="mt-2 space-y-1">
           {rows.map(([label, count]) => (
@@ -268,6 +220,9 @@ function InsightBlock({
 export function LeadsToolbar({
   search,
   onSearchChange,
+  archived,
+  archivedCount = 0,
+  onArchivedChange,
   statusFilter,
   onStatusFilterChange,
   assigneeFilter,
@@ -277,9 +232,13 @@ export function LeadsToolbar({
   onSortChange,
   agedOnly,
   onAgedOnlyChange,
+  onResetFilters,
 }: {
   search: string
   onSearchChange: (value: string) => void
+  archived: boolean
+  archivedCount?: number
+  onArchivedChange: (archived: boolean) => void
   statusFilter: LeadStatus | 'all'
   onStatusFilterChange: (value: LeadStatus | 'all') => void
   assigneeFilter: string
@@ -289,7 +248,9 @@ export function LeadsToolbar({
   onSortChange: (value: LeadListSort) => void
   agedOnly: boolean
   onAgedOnlyChange: (value: boolean) => void
+  onResetFilters: () => void
 }) {
+  const [filtersOpen, setFiltersOpen] = useState(false)
   const statusOptions = [
     { value: 'all', label: 'Actifs' },
     ...LEAD_PIPELINE_STATUSES.map((status) => ({
@@ -308,14 +269,7 @@ export function LeadsToolbar({
     assigneeOptions.find((o) => o.value === assigneeFilter)?.label ?? assigneeFilter
 
   const activeFilters: Array<{ key: string; label: string; onClear: () => void }> = []
-  if (search.trim()) {
-    activeFilters.push({
-      key: 'q',
-      label: `Recherche: ${search.trim()}`,
-      onClear: () => onSearchChange(''),
-    })
-  }
-  if (statusFilter !== 'all') {
+  if (statusFilter !== 'all' && !archived) {
     activeFilters.push({
       key: 'status',
       label: `Statut: ${LEAD_STATUS_LABELS[statusFilter]}`,
@@ -337,55 +291,48 @@ export function LeadsToolbar({
     })
   }
 
-  const hasActiveFilters = activeFilters.length > 0
-  const sortIsDefault = sort === 'created_desc'
-
-  const resetFilters = () => {
-    onSearchChange('')
-    onStatusFilterChange('all')
-    onAssigneeFilterChange('all')
-    onAgedOnlyChange(false)
-    onSortChange('created_desc')
+  if (sort !== 'created_desc') {
+    activeFilters.push({
+      key: 'sort',
+      label: `Tri: ${SORT_LABELS[sort]}`,
+      onClear: () => onSortChange('created_desc'),
+    })
   }
 
   return (
-    <div className="border-b border-everest-green/10 bg-everest-green/[0.03]">
-      {/* Row 1: search (ERP primary discovery) */}
-      <div className="flex flex-col gap-2 border-b border-everest-green/10 px-4 py-3 sm:flex-row sm:items-center sm:gap-3 sm:px-6">
-        <div className="relative min-w-0 flex-1">
-          <span
-            className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-everest-green/45"
-            aria-hidden
-          >
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none">
-              <circle cx="11" cy="11" r="7" stroke="currentColor" strokeWidth="1.75" />
-              <path
-                d="M20 20l-3.5-3.5"
-                stroke="currentColor"
-                strokeWidth="1.75"
-                strokeLinecap="round"
-              />
-            </svg>
-          </span>
-          <Input
-            value={search}
-            onChange={(e) => onSearchChange(e.target.value)}
-            placeholder="Rechercher nom, email, téléphone…"
-            className="h-9 bg-card pl-9"
-            aria-label="Rechercher"
-          />
-        </div>
-        {(hasActiveFilters || !sortIsDefault) && (
-          <Button type="button" size="sm" variant="secondary" onClick={resetFilters}>
-            Réinitialiser
-          </Button>
-        )}
+    <div className="border-b border-[var(--separator)]">
+      <div className="flex flex-wrap items-center gap-3 px-4 py-3 sm:px-6">
+        <LeadViewSegment
+          archived={archived}
+          archivedCount={archivedCount}
+          onChange={onArchivedChange}
+        />
+
+        <SearchInput
+          value={search}
+          onValueChange={onSearchChange}
+          placeholder="Nom, e-mail ou téléphone…"
+          aria-label="Rechercher un lead"
+          className="order-last basis-full sm:order-none sm:min-w-48 sm:flex-1 sm:max-w-sm"
+        />
+        <Button
+          type="button"
+          size="sm"
+          variant={filtersOpen ? 'default' : 'secondary'}
+          className="ml-auto"
+          aria-expanded={filtersOpen}
+          aria-controls="lead-filters"
+          onClick={() => setFiltersOpen((open) => !open)}
+        >
+          <Icon icon={SlidersHorizontalIcon} size={15} />
+          Filtres{activeFilters.length > 0 ? ` (${activeFilters.length})` : ''}
+        </Button>
       </div>
 
-      {/* Row 2: labeled filter grid (Odoo / SAP filter bar) */}
-      <div className="grid gap-3 px-4 py-3 sm:grid-cols-2 sm:px-6 lg:grid-cols-[1fr_1fr_1fr_auto]">
+      <div id="lead-filters" hidden={!filtersOpen} className="gap-3 border-t border-[var(--separator)] bg-[var(--surface-secondary)] px-4 py-3 not-hidden:grid sm:grid-cols-2 sm:px-6 lg:grid-cols-[1fr_1fr_1fr_auto]">
         <FilterField label="Statut" htmlFor="lead-filter-status">
           <AdminSelect
+            id="lead-filter-status"
             value={statusFilter}
             onValueChange={(v) => onStatusFilterChange(v as LeadStatus | 'all')}
             options={statusOptions}
@@ -395,6 +342,7 @@ export function LeadsToolbar({
 
         <FilterField label="Agent" htmlFor="lead-filter-agent">
           <AdminSelect
+            id="lead-filter-agent"
             value={assigneeFilter}
             onValueChange={onAssigneeFilterChange}
             options={assigneeOptions}
@@ -404,6 +352,7 @@ export function LeadsToolbar({
 
         <FilterField label="Trier par" htmlFor="lead-filter-sort">
           <AdminSelect
+            id="lead-filter-sort"
             value={sort}
             onValueChange={(v) => onSortChange(v as LeadListSort)}
             options={sortOptions}
@@ -417,7 +366,7 @@ export function LeadsToolbar({
             className={cn(
               'flex h-9 cursor-pointer items-center gap-2.5 rounded-xl border px-3 text-sm transition-colors',
               agedOnly
-                ? 'border-everest-green/30 bg-everest-green/5 text-everest-green'
+                ? 'border-everest-green/35 bg-everest-green/[0.06] text-everest-green'
                 : 'border-everest-green/15 bg-card text-foreground hover:border-everest-green/25',
             )}
           >
@@ -425,6 +374,7 @@ export function LeadsToolbar({
               id="lead-filter-overdue"
               type="checkbox"
               checked={agedOnly}
+              disabled={archived}
               onChange={(e) => onAgedOnlyChange(e.target.checked)}
               className="size-3.5 shrink-0 accent-[var(--everest-green)]"
             />
@@ -433,16 +383,14 @@ export function LeadsToolbar({
         </FilterField>
       </div>
 
-      {/* Row 3: active filter chips */}
-      {hasActiveFilters ? (
-        <div className="flex flex-wrap items-center gap-2 border-t border-everest-green/10 px-4 py-2.5 sm:px-6">
-          <span className="text-xs text-everest-green/55">Filtres actifs</span>
+      {activeFilters.length > 0 ? (
+        <div className="flex flex-wrap items-center gap-2 px-4 pb-3 sm:px-6">
           {activeFilters.map((filter) => (
             <button
               key={filter.key}
               type="button"
               onClick={filter.onClear}
-              className="inline-flex items-center gap-1.5 rounded-full border border-everest-green/20 bg-card px-2.5 py-1 text-xs font-medium text-everest-green transition-colors hover:border-everest-green/40 hover:bg-everest-green/5"
+              className="inline-flex items-center gap-1.5 rounded-full border border-everest-green/15 bg-card px-2.5 py-1 text-xs font-medium text-everest-green transition-colors hover:border-everest-green/35 hover:bg-everest-green/[0.04]"
             >
               {filter.label}
               <span aria-hidden className="text-muted-foreground">
@@ -451,6 +399,9 @@ export function LeadsToolbar({
               <span className="sr-only">Retirer</span>
             </button>
           ))}
+          <Button type="button" size="sm" variant="ghost" onClick={onResetFilters}>
+            Réinitialiser
+          </Button>
         </div>
       ) : null}
     </div>
@@ -467,8 +418,8 @@ function FilterField({
   children: ReactNode
 }) {
   return (
-    <div className="min-w-0 space-y-1.5">
-      <label htmlFor={htmlFor} className="block text-[11px] font-semibold uppercase tracking-[0.12em] text-everest-green/55">
+    <div className="min-w-0 space-y-1">
+      <label htmlFor={htmlFor} className="block text-[11px] font-medium text-everest-green/60">
         {label}
       </label>
       {children}
@@ -513,7 +464,7 @@ export function LeadsBulkBar({
 
   return (
     <div
-      className="flex min-h-14 flex-wrap items-center justify-between gap-3 border-b border-everest-green/15 bg-everest-green/6 px-4 py-2.5 sm:px-6"
+      className="flex min-h-14 flex-wrap items-center justify-between gap-3 border-b border-everest-green/15 bg-everest-green/[0.05] px-4 py-2.5 sm:px-6"
       role="toolbar"
       aria-label="Actions groupées"
     >
@@ -537,7 +488,7 @@ export function LeadsBulkBar({
             <strong className="font-semibold tabular-nums">{selectedCount}</strong>{' '}
             sélectionné{selectedCount > 1 ? 's' : ''}
             {pageCount > 0 ? (
-              <span className="hidden font-normal text-everest-green/55 sm:inline">
+              <span className="hidden font-normal text-everest-green/60 sm:inline">
                 {' '}sur {pageCount} dans cette page
               </span>
             ) : null}
@@ -553,7 +504,7 @@ export function LeadsBulkBar({
           aria-label="Tout désélectionner"
           title="Tout désélectionner"
         >
-          <X className="size-4" />
+          <Icon icon={Cancel01Icon} size={16} />
         </Button>
       </div>
 
@@ -561,7 +512,7 @@ export function LeadsBulkBar({
         <DropdownMenuTrigger asChild>
           <Button type="button" size="sm" variant="everest" disabled={busy}>
             {busy ? 'Traitement…' : 'Actions groupées'}
-            <ChevronDown className="size-3.5 opacity-70" />
+            <Icon icon={ArrowDown01Icon} size={14} />
           </Button>
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end" className="min-w-60">
@@ -570,7 +521,7 @@ export function LeadsBulkBar({
           </DropdownMenuLabel>
           <DropdownMenuSub>
             <DropdownMenuSubTrigger>
-              <ListChecks className="size-4" />
+              <Icon icon={Task01Icon} size={16} />
               Changer le statut
             </DropdownMenuSubTrigger>
             <DropdownMenuSubContent className="min-w-48">
@@ -586,7 +537,7 @@ export function LeadsBulkBar({
           </DropdownMenuSub>
           <DropdownMenuSub>
             <DropdownMenuSubTrigger>
-              <UserRoundCog className="size-4" />
+              <Icon icon={UserSettings01Icon} size={16} />
               Assigner un agent
             </DropdownMenuSubTrigger>
             <DropdownMenuSubContent className="min-w-52">
@@ -607,23 +558,23 @@ export function LeadsBulkBar({
             </DropdownMenuSubContent>
           </DropdownMenuSub>
           <DropdownMenuItem onClick={onExportSelected}>
-            <Download className="size-4" />
+            <Icon icon={Download01Icon} size={16} />
             Exporter la sélection en CSV
           </DropdownMenuItem>
           <DropdownMenuSeparator />
           {archivedView ? (
             <DropdownMenuItem onClick={onRestoreSelected}>
-              <RotateCcw className="size-4" />
+              <Icon icon={RotateLeft01Icon} size={16} />
               Restaurer la sélection
             </DropdownMenuItem>
           ) : (
             <DropdownMenuItem onClick={onArchiveSelected}>
-              <Archive className="size-4" />
+              <Icon icon={Archive02Icon} size={16} />
               Archiver la sélection
             </DropdownMenuItem>
           )}
           <DropdownMenuItem variant="destructive" onClick={onDeleteSelected}>
-            <Trash2 className="size-4" />
+            <Icon icon={Delete02Icon} size={16} />
             Supprimer la sélection
           </DropdownMenuItem>
         </DropdownMenuContent>
@@ -635,7 +586,7 @@ export function LeadsBulkBar({
 export function LeadsTable({
   leads,
   intentLabels,
-  resolveCampaign,
+  campaignLabel,
   agentOptions,
   campaigns,
   selectedIds,
@@ -649,10 +600,11 @@ export function LeadsTable({
   onArchive,
   onRestore,
   onDelete,
+  celebrateId,
 }: {
   leads: LeadRow[]
   intentLabels: Map<string, string>
-  resolveCampaign: (lead: LeadRow) => CampaignConfig | undefined
+  campaignLabel: (lead: LeadRow) => string | undefined
   agentOptions: Array<{ value: string; label: string }>
   campaigns?: Array<{
     id: string
@@ -672,6 +624,8 @@ export function LeadsTable({
   onArchive: (id: string) => void
   onRestore: (id: string) => void
   onDelete: (id: string) => void
+  /** Lead that just became a conversion: its row takes the gold wash once. */
+  celebrateId?: string | null
 }) {
   const statusOptions = LEAD_PIPELINE_STATUSES.map((status) => ({
     value: status,
@@ -682,10 +636,10 @@ export function LeadsTable({
   const someSelected = leads.some((l) => selectedIds.has(l.id))
 
   return (
-    <Table className="min-w-[1120px]">
-      <TableHeader>
-        <TableRow className="hover:bg-transparent">
-          <TableHead className="w-10 px-3 sm:px-4">
+    <Table role="table" className="max-md:block md:table-fixed" aria-label="Liste des leads">
+      <TableHeader role="rowgroup" className="max-md:block">
+        <TableRow role="row" className="hover:bg-transparent max-md:block">
+          <TableHead role="columnheader" className="w-10 px-4 max-md:flex max-md:w-full max-md:items-center max-md:gap-2">
             <input
               type="checkbox"
               checked={allSelected}
@@ -696,22 +650,18 @@ export function LeadsTable({
               className="size-3.5 accent-[var(--everest-green)]"
               aria-label="Sélectionner toute la page"
             />
+            <span className="md:sr-only">Sélectionner la page</span>
           </TableHead>
-          <TableHead className="px-2 sm:px-4">Lead</TableHead>
-          <TableHead>Contact</TableHead>
-          <TableHead>Montant</TableHead>
-          <TableHead>Profil</TableHead>
-          <TableHead>Canal</TableHead>
-          <TableHead>Source</TableHead>
-          <TableHead>Agent</TableHead>
-          <TableHead>Statut</TableHead>
-          <TableHead>Assigner</TableHead>
-          <TableHead className="px-4 text-right sm:px-6">Actions</TableHead>
+          <TableHead role="columnheader" className="px-4 max-md:sr-only">Lead</TableHead>
+          <TableHead role="columnheader" className="w-[18%] max-md:sr-only">Montant</TableHead>
+          <TableHead role="columnheader" className="w-[18%] max-md:sr-only">Statut</TableHead>
+          <TableHead role="columnheader" className="w-[21%] max-md:sr-only">Agent</TableHead>
+          <TableHead role="columnheader" className="w-14 text-right max-md:sr-only"><span className="sr-only">Actions</span></TableHead>
         </TableRow>
       </TableHeader>
-      <TableBody>
+      <TableBody role="rowgroup" className="max-md:block">
         {leads.map((lead) => {
-          const campaign = resolveCampaign(lead)
+          const campaign = campaignLabel(lead)
           const insightsJson = lead.insights as
             | {
                 city?: string
@@ -721,8 +671,6 @@ export function LeadsTable({
               }
             | null
             | undefined
-          const profile = investorProfile(insightsJson)
-          const account = securitiesAccount(insightsJson)
           const duplicateLabel = duplicateMatchLabel(insightsJson)
           const deadlines = deadlinesForLead(lead, campaigns)
           const aging = getLeadAging(lead, deadlines)
@@ -731,14 +679,18 @@ export function LeadsTable({
           const isSelected = selectedIds.has(lead.id)
           const isArchived = lead.status === 'archived'
           const canDownloadPdf = isBulletinFormSlug(lead.form?.slug ?? '')
+          const name = lead.name ?? lead.email ?? 'Lead anonyme'
+          const email = lead.email !== name ? lead.email : null
 
           return (
             <TableRow
               key={lead.id}
-              className={cn(isSelected && 'bg-everest-green/[0.04]')}
+              role="row"
+              className="max-md:grid max-md:grid-cols-[auto_minmax(0,1fr)_minmax(0,1fr)_auto] max-md:gap-x-2 max-md:px-4 max-md:py-3"
               data-state={isSelected ? 'selected' : undefined}
+              data-celebrate={celebrateId === lead.id ? '' : undefined}
             >
-              <TableCell className="px-3 align-top sm:px-4">
+              <TableCell role="cell" className="px-4 align-top max-md:col-start-1 max-md:row-start-1 max-md:px-0 md:py-4">
                 <input
                   type="checkbox"
                   checked={isSelected}
@@ -748,26 +700,28 @@ export function LeadsTable({
                   aria-label={`Sélectionner ${lead.name ?? lead.email ?? 'lead'}`}
                 />
               </TableCell>
-              <TableCell className="px-2 align-top sm:px-4">
-                <button type="button" className="group text-left" onClick={() => onOpen(lead.id)}>
-                  <p className="font-medium text-foreground group-hover:text-everest-green">
-                    {lead.name ?? lead.email ?? 'Lead anonyme'}
+              <TableCell role="cell" className="min-w-0 px-4 align-top whitespace-normal max-md:col-span-2 max-md:col-start-2 max-md:row-start-1 max-md:px-0 md:py-4">
+                <button type="button" className="text-left font-semibold wrap-anywhere text-foreground underline-offset-4 hover:underline" onClick={() => onOpen(lead.id)}>
+                  {name}
+                </button>
+                {email || lead.phone ? (
+                  <p className="mt-0.5 flex flex-wrap gap-x-2 text-xs text-muted-foreground">
+                    {email ? <span className="min-w-0 wrap-anywhere">{email}</span> : null}
+                    {lead.phone ? <span className="tabular-nums">{lead.phone}</span> : null}
                   </p>
-                  <p className="mt-0.5 text-xs text-muted-foreground">
-                    {new Date(lead.createdAt).toLocaleString('fr-FR', {
-                      day: '2-digit',
-                      month: 'short',
-                      hour: '2-digit',
-                      minute: '2-digit',
-                    })}
-                    {insightsJson?.city ? ` · ${insightsJson.city}` : ''}
-                  </p>
+                ) : null}
+                <p className="mt-0.5 text-xs tabular-nums text-muted-foreground">
+                  {campaign ? `${campaign} · ` : ''}
+                  {new Date(lead.createdAt).toLocaleString('fr-FR', {
+                    day: '2-digit',
+                    month: 'short',
+                    hour: '2-digit',
+                    minute: '2-digit',
+                  })}
+                  {insightsJson?.city ? ` · ${insightsJson.city}` : ''}
+                </p>
+                {(aging && !isArchived) || duplicateLabel || intent ? (
                   <div className="mt-1.5 flex flex-wrap gap-1">
-                    {isArchived ? (
-                      <Badge variant="secondary" className="normal-case tracking-normal">
-                        Archivé
-                      </Badge>
-                    ) : null}
                     {aging && !isArchived ? (
                       <Badge variant="mauve" className="normal-case tracking-normal">
                         {agingLabel(aging, deadlines)}
@@ -778,68 +732,40 @@ export function LeadsTable({
                         {duplicateLabel}
                       </Badge>
                     ) : null}
-                    {intent ? (
-                      <Badge variant="secondary" className="normal-case tracking-normal">
-                        {intent}
-                      </Badge>
-                    ) : null}
+                    {intent ? <span className="py-0.5 text-xs text-muted-foreground">{intent}</span> : null}
                   </div>
-                </button>
+                ) : null}
               </TableCell>
-              <TableCell className="align-top">
-                <div className="max-w-48 space-y-0.5">
-                  {lead.email ? (
-                    <p className="truncate text-everest-green">{lead.email}</p>
-                  ) : null}
-                  {lead.phone ? (
-                    <p className="truncate text-muted-foreground">{lead.phone}</p>
-                  ) : null}
-                </div>
+              <TableCell role="cell" className="align-top whitespace-normal max-md:col-span-2 max-md:col-start-2 max-md:row-start-2 max-md:px-0 max-md:py-1 md:py-4">
+                {lead.amountRange ? <><span className="text-xs text-muted-foreground md:sr-only">Montant: </span>{lead.amountRange}</> : <span className="hidden text-muted-foreground md:inline">-</span>}
               </TableCell>
-              <TableCell className="max-w-40 truncate align-top">
-                {lead.amountRange ?? <span className="text-muted-foreground">—</span>}
-              </TableCell>
-              <TableCell className="align-top">
-                <div className="space-y-0.5 text-xs">
-                  <p>{profile ?? '—'}</p>
-                  {account ? <p className="text-muted-foreground">Compte: {account}</p> : null}
-                </div>
-              </TableCell>
-              <TableCell className="align-top">
-                {lead.preferredChannel ?? <span className="text-muted-foreground">—</span>}
-              </TableCell>
-              <TableCell className="max-w-32 truncate align-top text-muted-foreground">
-                {formatLeadSource(lead.utmSource, campaign)}
-              </TableCell>
-              <TableCell className="max-w-32 truncate align-top">
-                {adviserLabel(lead.assignee, {
-                  campaignId: lead.campaignId ?? lead.form?.campaignId,
-                  formSlug: lead.form?.slug,
-                })}
-              </TableCell>
-              <TableCell className="align-top">
+              <TableCell role="cell" className="min-w-0 align-top max-md:col-start-2 max-md:row-start-3 max-md:px-0 md:py-4">
                 {isArchived ? (
                   <span className="text-sm text-muted-foreground">Archivé</span>
                 ) : (
                   <AdminSelect
+                    aria-label={`Statut de ${name}`}
+                    triggerClassName="w-full min-w-0"
                     value={lead.status}
                     onValueChange={(status) => onStatusChange(lead.id, status as LeadStatus)}
                     options={statusOptions}
                   />
                 )}
               </TableCell>
-              <TableCell className="align-top">
+              <TableCell role="cell" className="min-w-0 align-top max-md:col-span-2 max-md:col-start-3 max-md:row-start-3 max-md:px-0 md:py-4">
                 <AdminSelect
+                  aria-label={`Agent de ${name}`}
+                  triggerClassName="w-full min-w-0"
                   value={lead.assignee ?? ''}
                   onValueChange={(assignee) => onAssigneeChange(lead.id, assignee)}
                   options={options}
                 />
               </TableCell>
-              <TableCell className="px-4 text-right align-top sm:px-6">
+              <TableCell role="cell" className="text-right align-top max-md:col-start-4 max-md:row-start-1 max-md:p-0 md:py-4">
                 <LeadActionsMenu
+                  name={name}
                   canDownloadPdf={canDownloadPdf}
                   isArchived={isArchived}
-                  onOpen={() => onOpen(lead.id)}
                   onDownloadPdf={() => onDownloadPdf(lead)}
                   onExportCsv={() => onExportCsv(lead.id)}
                   onArchive={() => onArchive(lead.id)}
@@ -856,18 +782,18 @@ export function LeadsTable({
 }
 
 function LeadActionsMenu({
+  name,
   canDownloadPdf,
   isArchived,
-  onOpen,
   onDownloadPdf,
   onExportCsv,
   onArchive,
   onRestore,
   onDelete,
 }: {
+  name: string
   canDownloadPdf: boolean
   isArchived: boolean
-  onOpen: () => void
   onDownloadPdf: () => void
   onExportCsv: () => void
   onArchive: () => void
@@ -877,40 +803,35 @@ function LeadActionsMenu({
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button variant="outline" size="sm" className="h-9 gap-1.5 px-3">
-          Actions
-          <MoreHorizontal className="size-3.5 opacity-70" />
+        <Button variant="ghost" size="icon" aria-label={`Actions pour ${name}`}>
+          <Icon icon={MoreHorizontalIcon} size={16} />
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="min-w-52">
-        <DropdownMenuItem onClick={onOpen}>
-          <Eye className="size-4" />
-          Voir le détail
-        </DropdownMenuItem>
         {canDownloadPdf ? (
           <DropdownMenuItem onClick={onDownloadPdf}>
-            <FileDown className="size-4" />
+            <Icon icon={FileDownloadIcon} size={16} />
             Télécharger le PDF
           </DropdownMenuItem>
         ) : null}
         <DropdownMenuItem onClick={onExportCsv}>
-          <Download className="size-4" />
+          <Icon icon={Download01Icon} size={16} />
           Exporter CSV
         </DropdownMenuItem>
         <DropdownMenuSeparator />
         {isArchived ? (
           <DropdownMenuItem onClick={onRestore}>
-            <RotateCcw className="size-4" />
+            <Icon icon={RotateLeft01Icon} size={16} />
             Restaurer
           </DropdownMenuItem>
         ) : (
           <DropdownMenuItem onClick={onArchive}>
-            <Archive className="size-4" />
+            <Icon icon={Archive02Icon} size={16} />
             Archiver
           </DropdownMenuItem>
         )}
         <DropdownMenuItem variant="destructive" onClick={onDelete}>
-          <Trash2 className="size-4" />
+          <Icon icon={Delete02Icon} size={16} />
           Supprimer
         </DropdownMenuItem>
       </DropdownMenuContent>
@@ -960,11 +881,11 @@ export function LeadsPagination({
   onNext: () => void
 }) {
   return (
-    <div className="flex items-center justify-between gap-3 border-t border-everest-green/10 px-4 py-3 text-sm text-everest-green/55 sm:px-6">
-      <p>
+    <div className="flex items-center justify-between gap-3 border-t border-everest-green/[0.07] px-4 py-3 text-sm text-everest-green/60 sm:px-6">
+      <p className="tabular-nums">
         {total === 0
           ? 'Aucun résultat'
-          : `${(page - 1) * pageSize + 1}–${Math.min(page * pageSize, total)} sur ${total}`}
+          : `${(page - 1) * pageSize + 1}-${Math.min(page * pageSize, total)} sur ${total}`}
       </p>
       <div className="flex gap-2">
         <Button
@@ -990,44 +911,6 @@ export function LeadsPagination({
   )
 }
 
-export function CampaignSegment({
-  campaigns,
-  campaignId,
-  onChange,
-}: {
-  campaigns: Array<{ id: string; shortName: string }>
-  campaignId: string | 'all'
-  onChange: (id: string | 'all') => void
-}) {
-  return (
-    <ToggleGroup
-      type="single"
-      value={campaignId}
-      onValueChange={(value) => {
-        if (value) onChange(value as string | 'all')
-      }}
-      variant="outline"
-      className="inline-flex flex-wrap gap-1 rounded-full border border-everest-green/15 bg-everest-green/[0.04] p-1"
-    >
-      {campaigns.map((campaign) => (
-        <ToggleGroupItem
-          key={campaign.id}
-          value={campaign.id}
-          className="rounded-full border-0 px-3.5 py-1.5 text-sm text-everest-green/70 shadow-none data-[state=on]:bg-everest-green data-[state=on]:text-white data-[state=on]:shadow-[0_4px_12px_rgba(1,45,42,0.2)]"
-        >
-          {campaign.shortName}
-        </ToggleGroupItem>
-      ))}
-      <ToggleGroupItem
-        value="all"
-        className="rounded-full border-0 px-3.5 py-1.5 text-sm text-everest-green/70 shadow-none data-[state=on]:bg-everest-green data-[state=on]:text-white data-[state=on]:shadow-[0_4px_12px_rgba(1,45,42,0.2)]"
-      >
-        Tous
-      </ToggleGroupItem>
-    </ToggleGroup>
-  )
-}
-
 export function LeadViewSegment({
   archived,
   archivedCount = 0,
@@ -1038,41 +921,14 @@ export function LeadViewSegment({
   onChange: (archived: boolean) => void
 }) {
   return (
-    <div className="inline-flex items-center rounded-xl border border-everest-green/10 bg-card p-1 shadow-sm">
-      <button
-        type="button"
-        onClick={() => onChange(false)}
-        className={cn(
-          'rounded-lg px-3.5 py-1.5 text-sm font-medium transition-colors',
-          archived
-            ? 'text-everest-green/55 hover:bg-everest-green/5 hover:text-everest-green'
-            : 'bg-everest-green text-white',
-        )}
-      >
-        Leads actifs
-      </button>
-      <button
-        type="button"
-        onClick={() => onChange(true)}
-        className={cn(
-          'inline-flex items-center gap-2 rounded-lg px-3.5 py-1.5 text-sm font-medium transition-colors',
-          archived
-            ? 'bg-everest-green text-white'
-            : 'text-everest-green/55 hover:bg-everest-green/5 hover:text-everest-green',
-        )}
-      >
-        Archivés
-        {archivedCount > 0 ? (
-          <span
-            className={cn(
-              'rounded-full px-1.5 py-0.5 text-[10px] tabular-nums',
-              archived ? 'bg-white/15 text-white' : 'bg-everest-green/8 text-everest-green',
-            )}
-          >
-            {archivedCount}
-          </span>
-        ) : null}
-      </button>
-    </div>
+    <SegmentedControl
+      label="Vue des leads"
+      value={archived ? 'archived' : 'active'}
+      onValueChange={(value) => onChange(value === 'archived')}
+      items={[
+        { value: 'active', label: 'Actifs' },
+        { value: 'archived', label: 'Archivés', count: archivedCount },
+      ]}
+    />
   )
 }

@@ -177,6 +177,17 @@ export const leads = pgTable(
   ],
 )
 
+/** Campaigns created from the admin. Code campaigns in src/lib/campaigns stay the source for the IPO launches. */
+export const campaigns = pgTable('campaigns', {
+  id: text('id').primaryKey(),
+  name: text('name').notNull(),
+  shortName: text('short_name').notNull(),
+  description: text('description').notNull().default(''),
+  utmCampaign: text('utm_campaign').notNull(),
+  createdAt: timestamp('created_at').notNull().defaultNow(),
+  createdBy: text('created_by').references(() => user.id, { onDelete: 'set null' }),
+})
+
 export const campaignSettings = pgTable('campaign_settings', {
   campaignId: text('campaign_id').primaryKey(),
   agents: jsonb('agents').$type<CampaignAgent[]>().notNull().default([]),

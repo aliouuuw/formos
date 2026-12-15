@@ -2,8 +2,13 @@ import { ORPCError, os } from '@orpc/server'
 
 import { auth } from '#/server/auth'
 import { env } from '#/env'
+import { ensureStoredCampaigns } from '#/lib/campaigns/store'
 
-export const publicContext = os.$context<{ headers: Headers }>()
+/** Every request sees admin-created campaigns in the sync registry. */
+export const publicContext = os.$context<{ headers: Headers }>().use(async ({ next }) => {
+  await ensureStoredCampaigns()
+  return next()
+})
 
 export const authedContext = publicContext.use(async ({ context, next }) => {
   const session = await auth.api.getSession({ headers: context.headers })

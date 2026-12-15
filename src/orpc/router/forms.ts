@@ -11,6 +11,7 @@ import {
 } from '#/lib/form-types'
 import { resolvePublishedFormBySlug } from '#/lib/resolve-form-slug'
 import { applySlugChange, assertSlugAvailable } from '#/lib/slug-redirects'
+import { getCampaignById } from '#/lib/campaigns'
 import { authedContext, publicContext } from '#/orpc/context'
 
 export const listForms = authedContext
@@ -72,9 +73,14 @@ export const createForm = authedContext
     z.object({
       title: z.string().min(1).max(120),
       slug: z.string().min(1).max(64).optional(),
+      campaignId: z.string().min(1).optional(),
     }),
   )
   .handler(async ({ context, input }) => {
+    if (input.campaignId && !getCampaignById(input.campaignId)) {
+      throw new ORPCError('BAD_REQUEST', { message: 'Campagne inconnue' })
+    }
+
     const slug = input.slug ? slugify(input.slug) : slugify(input.title)
     await assertSlugAvailable(slug)
 
@@ -85,6 +91,7 @@ export const createForm = authedContext
         title: input.title,
         slug,
         status: 'draft',
+        campaignId: input.campaignId,
         definition: createDefaultFormDefinition(input.title),
         version: 1,
         createdBy: context.user.id,
@@ -101,9 +108,14 @@ export const updateForm = authedContext
       title: z.string().min(1).max(120).optional(),
       slug: z.string().min(1).max(64).optional(),
       definition: formDefinitionSchema.optional(),
+      campaignId: z.string().min(1).nullable().optional(),
     }),
   )
   .handler(async ({ context, input }) => {
+    if (input.campaignId && !getCampaignById(input.campaignId)) {
+      throw new ORPCError('BAD_REQUEST', { message: 'Campagne inconnue' })
+    }
+
     const existing = await db.query.forms.findFirst({
       where: and(eq(forms.id, input.id), eq(forms.createdBy, context.user.id)),
     })
@@ -137,6 +149,7 @@ export const updateForm = authedContext
             slug: nextSlug,
             definition: newDefinition,
             version: newVersion,
+            ...(input.campaignId !== undefined ? { campaignId: input.campaignId } : {}),
             updatedAt: new Date(),
           })
           .where(eq(forms.id, input.id))
@@ -163,6 +176,7 @@ export const updateForm = authedContext
           .set({
             title: input.title ?? existing.title,
             slug: nextSlug,
+            ...(input.campaignId !== undefined ? { campaignId: input.campaignId } : {}),
             updatedAt: new Date(),
           })
           .where(eq(forms.id, input.id))

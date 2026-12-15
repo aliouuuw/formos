@@ -22,11 +22,12 @@ import { Route as AdminParametresRouteImport } from './routes/admin/parametres'
 import { Route as ApiSplatRouteImport } from './routes/api.$'
 import { Route as ApiInngestRouteImport } from './routes/api/inngest'
 import { Route as FSlugRouteImport } from './routes/f/$slug'
+import { Route as AdminCampaignsCampaignIdRouteImport } from './routes/admin/campaigns.$campaignId'
 import { Route as AdminFormsFormIdRouteImport } from './routes/admin/forms/$formId'
 import { Route as ApiAuthSplatRouteImport } from './routes/api/auth/$'
 import { Route as ApiRpcSplatRouteImport } from './routes/api.rpc.$'
-import { Route as AdminFormsFormIdSubmissionsRouteImport } from './routes/admin/forms/$formId.submissions'
-import { Route as AdminFormsFormIdSubmissionsSubmissionIdRouteImport } from './routes/admin/forms/$formId.submissions.$submissionId'
+import { Route as AdminFormsFormIdSubmissionsRouteImport } from './routes/admin/forms/$formId_.submissions'
+import { Route as AdminFormsFormIdSubmissionsSubmissionIdRouteImport } from './routes/admin/forms/$formId_.submissions_.$submissionId'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -93,6 +94,12 @@ const FSlugRoute = FSlugRouteImport.update({
   path: '/f/$slug',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AdminCampaignsCampaignIdRoute =
+  AdminCampaignsCampaignIdRouteImport.update({
+    id: '/$campaignId',
+    path: '/$campaignId',
+    getParentRoute: () => AdminCampaignsRoute,
+  } as any)
 const AdminFormsFormIdRoute = AdminFormsFormIdRouteImport.update({
   id: '/forms/$formId',
   path: '/forms/$formId',
@@ -110,15 +117,15 @@ const ApiRpcSplatRoute = ApiRpcSplatRouteImport.update({
 } as any)
 const AdminFormsFormIdSubmissionsRoute =
   AdminFormsFormIdSubmissionsRouteImport.update({
-    id: '/submissions',
-    path: '/submissions',
-    getParentRoute: () => AdminFormsFormIdRoute,
+    id: '/forms/$formId_/submissions',
+    path: '/forms/$formId/submissions',
+    getParentRoute: () => AdminRoute,
   } as any)
 const AdminFormsFormIdSubmissionsSubmissionIdRoute =
   AdminFormsFormIdSubmissionsSubmissionIdRouteImport.update({
-    id: '/$submissionId',
-    path: '/$submissionId',
-    getParentRoute: () => AdminFormsFormIdSubmissionsRoute,
+    id: '/forms/$formId_/submissions_/$submissionId',
+    path: '/forms/$formId/submissions/$submissionId',
+    getParentRoute: () => AdminRoute,
   } as any)
 
 export interface FileRoutesByFullPath {
@@ -127,7 +134,7 @@ export interface FileRoutesByFullPath {
   '/coris-benin': typeof CorisBeninRoute
   '/ipo-bridge-bank': typeof IpoBridgeBankRoute
   '/login': typeof LoginRoute
-  '/admin/campaigns': typeof AdminCampaignsRoute
+  '/admin/campaigns': typeof AdminCampaignsRouteWithChildren
   '/admin/leads': typeof AdminLeadsRoute
   '/admin/login': typeof AdminLoginRoute
   '/admin/parametres': typeof AdminParametresRoute
@@ -135,10 +142,11 @@ export interface FileRoutesByFullPath {
   '/api/inngest': typeof ApiInngestRoute
   '/f/$slug': typeof FSlugRoute
   '/admin/': typeof AdminIndexRoute
-  '/admin/forms/$formId': typeof AdminFormsFormIdRouteWithChildren
+  '/admin/campaigns/$campaignId': typeof AdminCampaignsCampaignIdRoute
+  '/admin/forms/$formId': typeof AdminFormsFormIdRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
   '/api/rpc/$': typeof ApiRpcSplatRoute
-  '/admin/forms/$formId/submissions': typeof AdminFormsFormIdSubmissionsRouteWithChildren
+  '/admin/forms/$formId/submissions': typeof AdminFormsFormIdSubmissionsRoute
   '/admin/forms/$formId/submissions/$submissionId': typeof AdminFormsFormIdSubmissionsSubmissionIdRoute
 }
 export interface FileRoutesByTo {
@@ -146,7 +154,7 @@ export interface FileRoutesByTo {
   '/coris-benin': typeof CorisBeninRoute
   '/ipo-bridge-bank': typeof IpoBridgeBankRoute
   '/login': typeof LoginRoute
-  '/admin/campaigns': typeof AdminCampaignsRoute
+  '/admin/campaigns': typeof AdminCampaignsRouteWithChildren
   '/admin/leads': typeof AdminLeadsRoute
   '/admin/login': typeof AdminLoginRoute
   '/admin/parametres': typeof AdminParametresRoute
@@ -154,10 +162,11 @@ export interface FileRoutesByTo {
   '/api/inngest': typeof ApiInngestRoute
   '/f/$slug': typeof FSlugRoute
   '/admin': typeof AdminIndexRoute
-  '/admin/forms/$formId': typeof AdminFormsFormIdRouteWithChildren
+  '/admin/campaigns/$campaignId': typeof AdminCampaignsCampaignIdRoute
+  '/admin/forms/$formId': typeof AdminFormsFormIdRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
   '/api/rpc/$': typeof ApiRpcSplatRoute
-  '/admin/forms/$formId/submissions': typeof AdminFormsFormIdSubmissionsRouteWithChildren
+  '/admin/forms/$formId/submissions': typeof AdminFormsFormIdSubmissionsRoute
   '/admin/forms/$formId/submissions/$submissionId': typeof AdminFormsFormIdSubmissionsSubmissionIdRoute
 }
 export interface FileRoutesById {
@@ -167,7 +176,7 @@ export interface FileRoutesById {
   '/coris-benin': typeof CorisBeninRoute
   '/ipo-bridge-bank': typeof IpoBridgeBankRoute
   '/login': typeof LoginRoute
-  '/admin/campaigns': typeof AdminCampaignsRoute
+  '/admin/campaigns': typeof AdminCampaignsRouteWithChildren
   '/admin/leads': typeof AdminLeadsRoute
   '/admin/login': typeof AdminLoginRoute
   '/admin/parametres': typeof AdminParametresRoute
@@ -175,11 +184,12 @@ export interface FileRoutesById {
   '/api/inngest': typeof ApiInngestRoute
   '/f/$slug': typeof FSlugRoute
   '/admin/': typeof AdminIndexRoute
-  '/admin/forms/$formId': typeof AdminFormsFormIdRouteWithChildren
+  '/admin/campaigns/$campaignId': typeof AdminCampaignsCampaignIdRoute
+  '/admin/forms/$formId': typeof AdminFormsFormIdRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
   '/api/rpc/$': typeof ApiRpcSplatRoute
-  '/admin/forms/$formId/submissions': typeof AdminFormsFormIdSubmissionsRouteWithChildren
-  '/admin/forms/$formId/submissions/$submissionId': typeof AdminFormsFormIdSubmissionsSubmissionIdRoute
+  '/admin/forms/$formId_/submissions': typeof AdminFormsFormIdSubmissionsRoute
+  '/admin/forms/$formId_/submissions_/$submissionId': typeof AdminFormsFormIdSubmissionsSubmissionIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -197,6 +207,7 @@ export interface FileRouteTypes {
     | '/api/inngest'
     | '/f/$slug'
     | '/admin/'
+    | '/admin/campaigns/$campaignId'
     | '/admin/forms/$formId'
     | '/api/auth/$'
     | '/api/rpc/$'
@@ -216,6 +227,7 @@ export interface FileRouteTypes {
     | '/api/inngest'
     | '/f/$slug'
     | '/admin'
+    | '/admin/campaigns/$campaignId'
     | '/admin/forms/$formId'
     | '/api/auth/$'
     | '/api/rpc/$'
@@ -236,11 +248,12 @@ export interface FileRouteTypes {
     | '/api/inngest'
     | '/f/$slug'
     | '/admin/'
+    | '/admin/campaigns/$campaignId'
     | '/admin/forms/$formId'
     | '/api/auth/$'
     | '/api/rpc/$'
-    | '/admin/forms/$formId/submissions'
-    | '/admin/forms/$formId/submissions/$submissionId'
+    | '/admin/forms/$formId_/submissions'
+    | '/admin/forms/$formId_/submissions_/$submissionId'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -349,6 +362,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof FSlugRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/admin/campaigns/$campaignId': {
+      id: '/admin/campaigns/$campaignId'
+      path: '/$campaignId'
+      fullPath: '/admin/campaigns/$campaignId'
+      preLoaderRoute: typeof AdminCampaignsCampaignIdRouteImport
+      parentRoute: typeof AdminCampaignsRoute
+    }
     '/admin/forms/$formId': {
       id: '/admin/forms/$formId'
       path: '/forms/$formId'
@@ -370,66 +390,56 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiRpcSplatRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/admin/forms/$formId/submissions': {
-      id: '/admin/forms/$formId/submissions'
-      path: '/submissions'
+    '/admin/forms/$formId_/submissions': {
+      id: '/admin/forms/$formId_/submissions'
+      path: '/forms/$formId/submissions'
       fullPath: '/admin/forms/$formId/submissions'
       preLoaderRoute: typeof AdminFormsFormIdSubmissionsRouteImport
-      parentRoute: typeof AdminFormsFormIdRoute
+      parentRoute: typeof AdminRoute
     }
-    '/admin/forms/$formId/submissions/$submissionId': {
-      id: '/admin/forms/$formId/submissions/$submissionId'
-      path: '/$submissionId'
+    '/admin/forms/$formId_/submissions_/$submissionId': {
+      id: '/admin/forms/$formId_/submissions_/$submissionId'
+      path: '/forms/$formId/submissions/$submissionId'
       fullPath: '/admin/forms/$formId/submissions/$submissionId'
       preLoaderRoute: typeof AdminFormsFormIdSubmissionsSubmissionIdRouteImport
-      parentRoute: typeof AdminFormsFormIdSubmissionsRoute
+      parentRoute: typeof AdminRoute
     }
   }
 }
 
-interface AdminFormsFormIdSubmissionsRouteChildren {
-  AdminFormsFormIdSubmissionsSubmissionIdRoute: typeof AdminFormsFormIdSubmissionsSubmissionIdRoute
+interface AdminCampaignsRouteChildren {
+  AdminCampaignsCampaignIdRoute: typeof AdminCampaignsCampaignIdRoute
 }
 
-const AdminFormsFormIdSubmissionsRouteChildren: AdminFormsFormIdSubmissionsRouteChildren =
-  {
-    AdminFormsFormIdSubmissionsSubmissionIdRoute:
-      AdminFormsFormIdSubmissionsSubmissionIdRoute,
-  }
-
-const AdminFormsFormIdSubmissionsRouteWithChildren =
-  AdminFormsFormIdSubmissionsRoute._addFileChildren(
-    AdminFormsFormIdSubmissionsRouteChildren,
-  )
-
-interface AdminFormsFormIdRouteChildren {
-  AdminFormsFormIdSubmissionsRoute: typeof AdminFormsFormIdSubmissionsRouteWithChildren
+const AdminCampaignsRouteChildren: AdminCampaignsRouteChildren = {
+  AdminCampaignsCampaignIdRoute: AdminCampaignsCampaignIdRoute,
 }
 
-const AdminFormsFormIdRouteChildren: AdminFormsFormIdRouteChildren = {
-  AdminFormsFormIdSubmissionsRoute:
-    AdminFormsFormIdSubmissionsRouteWithChildren,
-}
-
-const AdminFormsFormIdRouteWithChildren =
-  AdminFormsFormIdRoute._addFileChildren(AdminFormsFormIdRouteChildren)
+const AdminCampaignsRouteWithChildren = AdminCampaignsRoute._addFileChildren(
+  AdminCampaignsRouteChildren,
+)
 
 interface AdminRouteChildren {
-  AdminCampaignsRoute: typeof AdminCampaignsRoute
+  AdminCampaignsRoute: typeof AdminCampaignsRouteWithChildren
   AdminLeadsRoute: typeof AdminLeadsRoute
   AdminLoginRoute: typeof AdminLoginRoute
   AdminParametresRoute: typeof AdminParametresRoute
   AdminIndexRoute: typeof AdminIndexRoute
-  AdminFormsFormIdRoute: typeof AdminFormsFormIdRouteWithChildren
+  AdminFormsFormIdRoute: typeof AdminFormsFormIdRoute
+  AdminFormsFormIdSubmissionsRoute: typeof AdminFormsFormIdSubmissionsRoute
+  AdminFormsFormIdSubmissionsSubmissionIdRoute: typeof AdminFormsFormIdSubmissionsSubmissionIdRoute
 }
 
 const AdminRouteChildren: AdminRouteChildren = {
-  AdminCampaignsRoute: AdminCampaignsRoute,
+  AdminCampaignsRoute: AdminCampaignsRouteWithChildren,
   AdminLeadsRoute: AdminLeadsRoute,
   AdminLoginRoute: AdminLoginRoute,
   AdminParametresRoute: AdminParametresRoute,
   AdminIndexRoute: AdminIndexRoute,
-  AdminFormsFormIdRoute: AdminFormsFormIdRouteWithChildren,
+  AdminFormsFormIdRoute: AdminFormsFormIdRoute,
+  AdminFormsFormIdSubmissionsRoute: AdminFormsFormIdSubmissionsRoute,
+  AdminFormsFormIdSubmissionsSubmissionIdRoute:
+    AdminFormsFormIdSubmissionsSubmissionIdRoute,
 }
 
 const AdminRouteWithChildren = AdminRoute._addFileChildren(AdminRouteChildren)

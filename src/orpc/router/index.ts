@@ -44,6 +44,7 @@ export default {
   },
   campaigns: {
     list: campaigns.listCampaignConfigs,
+    create: campaigns.createCampaign,
     get: campaigns.getCampaignConfig,
     getSettings: campaigns.getCampaignSettings,
     updateSettings: campaigns.updateCampaignSettings,

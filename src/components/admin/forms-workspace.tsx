@@ -1,8 +1,15 @@
 'use client'
 
+import {
+  Archive02Icon,
+  Delete02Icon,
+  LinkSquare02Icon,
+  MoreHorizontalIcon,
+  RotateLeft01Icon,
+  ArrowUpRight01Icon,
+} from '@hugeicons/core-free-icons'
 import { Link } from '@tanstack/react-router'
-import { Archive, ExternalLink, MoreHorizontal, Pencil, RotateCcw, Trash2 } from 'lucide-react'
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 
 import {
   AlertDialog,
@@ -14,8 +21,15 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from '#/components/ui/alert-dialog'
-import { Badge } from '#/components/ui/badge'
-import { Button } from '#/components/ui/button'
+import {
+  Badge,
+  Button,
+  Icon,
+  Panel,
+  PanelToolbar,
+  SearchInput,
+  SegmentedControl,
+} from '#/components/ui'
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -23,18 +37,9 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '#/components/ui/dropdown-menu'
-import { Panel } from '#/components/ui/panel'
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from '#/components/ui/table'
-import { ToggleGroup, ToggleGroupItem } from '#/components/ui/toggle-group'
 import type { FormStatus } from '#/lib/form-types'
 import { FORM_STATUS_LABELS, FORM_STATUS_VARIANTS } from '#/lib/form-status'
+import { buttonVariants } from '#/components/ui/button'
 import { cn } from '#/lib/utils'
 
 export type FormListItem = {
@@ -44,6 +49,8 @@ export type FormListItem = {
   status: string
   updatedAt: Date | string
   publishedAt?: Date | string | null
+  campaignId?: string | null
+  campaignLabel?: string | null
 }
 
 type FormView = 'active' | 'archived'
@@ -52,58 +59,6 @@ type PendingAction =
   | { type: 'archive'; form: FormListItem }
   | { type: 'restore'; form: FormListItem }
   | { type: 'delete'; form: FormListItem; force?: boolean }
-
-export function FormsSummaryBar({
-  total,
-  published,
-  draft,
-  archived,
-}: {
-  total: number
-  published: number
-  draft: number
-  archived: number
-}) {
-  return (
-    <div className="flex flex-wrap items-stretch divide-x divide-everest-green/10 overflow-hidden rounded-2xl border border-everest-green/10 bg-card shadow-[0_8px_24px_rgba(1,45,42,0.06)]">
-      <SummaryMetric label="Total" value={String(total)} />
-      <SummaryMetric label="Publiés" value={String(published)} tone={published > 0 ? 'gold' : 'default'} />
-      <SummaryMetric label="Brouillons" value={String(draft)} tone={draft > 0 ? 'mauve' : 'default'} />
-      <SummaryMetric label="Archivés" value={String(archived)} muted={archived > 0} />
-    </div>
-  )
-}
-
-function SummaryMetric({
-  label,
-  value,
-  tone = 'default',
-  muted,
-}: {
-  label: string
-  value: string
-  tone?: 'default' | 'gold' | 'mauve'
-  muted?: boolean
-}) {
-  return (
-    <div className="min-w-22 flex-1 px-4 py-3.5 sm:px-5">
-      <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-everest-green/55">
-        {label}
-      </p>
-      <p
-        className={cn(
-          'mt-1.5 text-lg font-semibold tabular-nums tracking-tight',
-          muted && 'text-everest-green/45',
-          !muted && tone === 'gold' && 'text-gold-cta',
-          !muted && tone === 'mauve' && 'text-mauve',
-          !muted && tone === 'default' && 'text-night-80',
-        )}
-      >
-        {value}
-      </p>
-    </div>
-  )
-}
 
 export function FormsListPanel({
   forms,
@@ -117,6 +72,10 @@ export function FormsListPanel({
   forceDeleteTarget,
   onConfirmForceDelete,
   onCancelForceDelete,
+  showCampaign,
+  activeCount,
+  archivedCount,
+  emptyLabel,
 }: {
   forms: FormListItem[]
   view: FormView
@@ -129,8 +88,21 @@ export function FormsListPanel({
   forceDeleteTarget?: FormListItem | null
   onConfirmForceDelete?: () => void
   onCancelForceDelete?: () => void
+  showCampaign?: boolean
+  activeCount: number
+  archivedCount: number
+  emptyLabel?: string
 }) {
   const [pending, setPending] = useState<PendingAction | null>(null)
+  const [search, setSearch] = useState('')
+
+  const needle = search.trim().toLowerCase()
+  const filteredForms = useMemo(() => {
+    if (!needle) return forms
+    return forms.filter((form) =>
+      `${form.title} ${form.slug} ${form.campaignLabel ?? ''}`.toLowerCase().includes(needle),
+    )
+  }, [forms, needle])
 
   const closeDialog = () => setPending(null)
 
@@ -145,102 +117,105 @@ export function FormsListPanel({
   return (
     <>
       <Panel className="overflow-hidden">
-        <div className="flex flex-col gap-3 border-b border-everest-green/10 bg-everest-green/[0.03] px-4 py-3 sm:flex-row sm:items-center sm:justify-between sm:px-6">
-          <ToggleGroup
-            type="single"
-            value={view}
-            onValueChange={(value) => value && onViewChange(value as FormView)}
-            variant="outline"
-            className="inline-flex gap-1 rounded-full border border-everest-green/15 bg-white/80 p-1"
-          >
-            <ToggleGroupItem
-              value="active"
-              className="rounded-full border-0 px-3.5 text-xs text-everest-green/70 shadow-none sm:text-sm data-[state=on]:bg-everest-green data-[state=on]:text-white"
-            >
-              Actifs
-            </ToggleGroupItem>
-            <ToggleGroupItem
-              value="archived"
-              className="rounded-full border-0 px-3.5 text-xs text-everest-green/70 shadow-none sm:text-sm data-[state=on]:bg-everest-green data-[state=on]:text-white"
-            >
-              Archivés
-            </ToggleGroupItem>
-          </ToggleGroup>
-          <p className="text-xs text-everest-green/55">
-            {isLoading ? 'Chargement…' : `${forms.length} formulaire(s)`}
-          </p>
-        </div>
+        <PanelToolbar className="bg-card">
+          <div className="flex flex-1 flex-wrap items-center gap-3">
+            <SegmentedControl<FormView>
+              label="Vue des formulaires"
+              value={view}
+              onValueChange={onViewChange}
+              items={[
+                { value: 'active', label: 'Actifs', count: activeCount },
+                { value: 'archived', label: 'Archivés', count: archivedCount },
+              ]}
+            />
+
+            <SearchInput
+              value={search}
+              onValueChange={setSearch}
+              placeholder="Rechercher un formulaire…"
+              className="basis-full sm:min-w-48 sm:flex-1 sm:max-w-xs"
+            />
+          </div>
+
+          {needle && !isLoading ? (
+            <p role="status" className="text-xs tabular-nums text-muted-foreground">
+              {filteredForms.length} résultat{filteredForms.length !== 1 ? 's' : ''}
+            </p>
+          ) : null}
+        </PanelToolbar>
 
         {isLoading ? (
           <div className="px-6 py-12 text-sm text-muted-foreground">Chargement des formulaires…</div>
-        ) : forms.length === 0 ? (
+        ) : filteredForms.length === 0 ? (
           <div className="px-6 py-12 text-sm text-muted-foreground">
-            {view === 'archived'
-              ? 'Aucun formulaire archivé.'
-              : 'Aucun formulaire actif. Créez-en un ci-dessus.'}
+            {needle
+              ? `Aucun formulaire pour « ${search} ».`
+              : view === 'archived'
+                ? 'Aucun formulaire archivé.'
+                : (emptyLabel ?? 'Aucun formulaire actif. Créez-en un ci-dessus.')}
           </div>
         ) : (
-          <Table>
-            <TableHeader>
-              <TableRow className="hover:bg-transparent">
-                <TableHead className="px-4 sm:px-6">Formulaire</TableHead>
-                <TableHead>Statut</TableHead>
-                <TableHead>Dernière màj</TableHead>
-                <TableHead className="px-4 text-right sm:px-6">Actions</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {forms.map((form) => {
-                const status = form.status as FormStatus
-                const isArchived = status === 'archived'
-                const isPending = pendingId === form.id
+          <ul className="divide-y divide-[var(--separator)]">
+            {filteredForms.map((form) => {
+              const status = form.status as FormStatus
+              const isPending = pendingId === form.id
 
-                return (
-                  <TableRow key={form.id}>
-                    <TableCell className="px-4 align-top sm:px-6">
-                      <div className="min-w-0">
-                        <p className="font-medium text-foreground">{form.title}</p>
-                        <p className="mt-0.5 font-mono text-xs text-everest-green">/f/{form.slug}</p>
-                      </div>
-                    </TableCell>
-                    <TableCell className="align-top">
-                      <Badge
-                        variant={FORM_STATUS_VARIANTS[status] ?? 'outline'}
-                        className="normal-case tracking-normal"
-                      >
-                        {FORM_STATUS_LABELS[status] ?? form.status}
-                      </Badge>
-                    </TableCell>
-                    <TableCell className="align-top text-sm text-muted-foreground">
-                      {new Date(form.updatedAt).toLocaleString('fr-FR', {
-                        day: '2-digit',
-                        month: 'short',
-                        year: 'numeric',
-                        hour: '2-digit',
-                        minute: '2-digit',
-                      })}
-                    </TableCell>
-                    <TableCell className="px-4 align-top text-right sm:px-6">
-                      <div className="flex items-center justify-end gap-2">
-                        <Link to="/admin/forms/$formId" params={{ formId: form.id }}>
-                          <Button variant="everest" size="sm">
-                            {isArchived ? 'Consulter' : 'Modifier'}
-                          </Button>
-                        </Link>
-                        <FormActionsMenu
-                          form={form}
-                          disabled={isPending}
-                          onArchive={() => setPending({ type: 'archive', form })}
-                          onRestore={() => setPending({ type: 'restore', form })}
-                          onDelete={() => setPending({ type: 'delete', form })}
-                        />
-                      </div>
-                    </TableCell>
-                  </TableRow>
-                )
-              })}
-            </TableBody>
-          </Table>
+              return (
+                <li
+                  key={form.id}
+                  className="grid grid-cols-[auto_1fr] items-center gap-x-4 gap-y-2 px-4 py-4 hover:bg-[var(--surface-secondary)]/60 sm:px-6 md:grid-cols-[minmax(0,1fr)_8rem_9rem_auto]"
+                >
+                  <div className="min-w-0 max-md:col-span-2">
+                    <Link
+                      to="/admin/forms/$formId"
+                      params={{ formId: form.id }}
+                      className="font-semibold break-words text-foreground underline-offset-4 hover:underline"
+                    >
+                      {form.title}
+                    </Link>
+                    <p className="mt-1 text-xs break-words text-muted-foreground">
+                      {showCampaign ? `${form.campaignLabel ?? 'Sans campagne'} · ` : ''}
+                      /f/{form.slug}
+                    </p>
+                  </div>
+                  <div>
+                    <Badge
+                      variant={FORM_STATUS_VARIANTS[status] ?? 'outline'}
+                      className="normal-case tracking-normal"
+                    >
+                      {FORM_STATUS_LABELS[status] ?? form.status}
+                    </Badge>
+                  </div>
+                  <p className="text-xs tabular-nums text-muted-foreground">
+                    Modifié le {new Date(form.updatedAt).toLocaleDateString('fr-FR', {
+                      day: '2-digit',
+                      month: 'short',
+                      year: 'numeric',
+                    })}
+                  </p>
+                  <div className="flex items-center justify-between gap-2 max-md:col-span-2 md:justify-end">
+                    <Link
+                      to="/admin/forms/$formId/submissions"
+                      params={{ formId: form.id }}
+                      aria-label={`Soumissions de ${form.title}`}
+                      data-ui="button"
+                      data-variant="secondary"
+                      className={buttonVariants({ variant: 'secondary', size: 'sm' })}
+                    >
+                      Soumissions <Icon icon={ArrowUpRight01Icon} size={14} />
+                    </Link>
+                    <FormActionsMenu
+                      form={form}
+                      disabled={isPending}
+                      onArchive={() => setPending({ type: 'archive', form })}
+                      onRestore={() => setPending({ type: 'restore', form })}
+                      onDelete={() => setPending({ type: 'delete', form })}
+                    />
+                  </div>
+                </li>
+              )
+            })}
+          </ul>
         )}
       </Panel>
 
@@ -259,14 +234,12 @@ export function FormsListPanel({
             <AlertDialogDescription asChild>
               <div className="space-y-2 text-sm text-muted-foreground">
                 {pending?.type === 'archive' ? (
-                  <>
-                    <p>
-                      <span className="font-medium text-foreground">{pending.form.title}</span> ne
-                      sera plus accessible sur{' '}
-                      <span className="font-mono text-everest-green">/f/{pending.form.slug}</span>.
-                      Les réponses et leads existants sont conservés.
-                    </p>
-                  </>
+                  <p>
+                    <span className="font-medium text-foreground">{pending.form.title}</span> ne
+                    sera plus accessible sur{' '}
+                    <span className="font-mono text-everest-green">/f/{pending.form.slug}</span>.
+                    Les réponses et leads existants sont conservés.
+                  </p>
                 ) : null}
                 {pending?.type === 'restore' ? (
                   <p>
@@ -299,8 +272,6 @@ export function FormsListPanel({
               className={cn(
                 pending?.type === 'delete' &&
                   'bg-destructive hover:bg-destructive/90 focus-visible:shadow-[0_0_0_3px_rgba(220,38,38,0.2)]',
-                pending?.type === 'restore' &&
-                  'bg-mauve hover:bg-[#3a183f] focus-visible:shadow-[0_0_0_3px_var(--mauve-10),0_0_0_1px_var(--mauve)]',
               )}
             >
               {pending?.type === 'archive'
@@ -361,18 +332,12 @@ function FormActionsMenu({
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button variant="ghost" size="sm" className="h-9 w-9 p-0" disabled={disabled}>
-          <MoreHorizontal className="size-4" />
-          <span className="sr-only">Actions</span>
+        <Button variant="ghost" size="icon" disabled={disabled}>
+          <Icon icon={MoreHorizontalIcon} size={16} />
+          <span className="sr-only">Actions pour {form.title}</span>
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end">
-        <DropdownMenuItem asChild>
-          <Link to="/admin/forms/$formId" params={{ formId: form.id }} className="cursor-pointer">
-            <Pencil className="size-4" />
-            {isArchived ? 'Consulter' : 'Modifier'}
-          </Link>
-        </DropdownMenuItem>
         {isPublished ? (
           <DropdownMenuItem asChild>
             <Link
@@ -381,25 +346,25 @@ function FormActionsMenu({
               target="_blank"
               className="cursor-pointer"
             >
-              <ExternalLink className="size-4" />
+              <Icon icon={LinkSquare02Icon} size={15} />
               Voir en ligne
             </Link>
           </DropdownMenuItem>
         ) : null}
-        <DropdownMenuSeparator />
+        {isPublished ? <DropdownMenuSeparator /> : null}
         {isArchived ? (
           <DropdownMenuItem onClick={onRestore}>
-            <RotateCcw className="size-4" />
+            <Icon icon={RotateLeft01Icon} size={15} />
             Restaurer
           </DropdownMenuItem>
         ) : (
           <DropdownMenuItem onClick={onArchive}>
-            <Archive className="size-4" />
+            <Icon icon={Archive02Icon} size={15} />
             Archiver
           </DropdownMenuItem>
         )}
         <DropdownMenuItem variant="destructive" onClick={onDelete}>
-          <Trash2 className="size-4" />
+          <Icon icon={Delete02Icon} size={15} />
           Supprimer
         </DropdownMenuItem>
       </DropdownMenuContent>
