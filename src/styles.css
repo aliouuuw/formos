@@ -452,6 +452,8 @@ pre code {
   --warning-foreground: #071a18;
   --accent-soft-foreground: #0e2826;
   --field-radius: 0.625rem;
+  /* Everest fields: hairline border, no HeroUI field shadow */
+  --field-shadow: 0 0 #0000;
 }
 
 .admin-canvas,
