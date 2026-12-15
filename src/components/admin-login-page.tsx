@@ -49,8 +49,8 @@ export function AdminLoginPage() {
         </div>
 
         <div className="relative z-10 mt-auto pb-10 pt-16 lg:pb-16 lg:pt-24">
-          <p className="mb-6 flex items-center gap-3 text-[10px] font-semibold uppercase tracking-[0.18em] text-white/50">
-            <span className="h-px w-8 bg-gold/60" /> Communication & marketing
+          <p className="mb-6 text-[10px] font-semibold uppercase tracking-[0.18em] text-white/50">
+            Communication &amp; marketing
           </p>
           <h1 className="login-wordmark font-display-aptos text-7xl font-semibold leading-[0.92] tracking-[-0.06em] text-white sm:text-8xl lg:text-[clamp(5rem,7.5vw,7.5rem)]">
             Formos
@@ -69,7 +69,7 @@ export function AdminLoginPage() {
       <main className="login-form-side relative flex min-h-[calc(100dvh-17rem)] items-center justify-center px-6 py-14 sm:px-10 lg:min-h-dvh lg:px-16">
         <div className="login-card w-full max-w-[26rem] rise-in">
           <div className="mb-9">
-            <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-mauve-60">
+            <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-everest-green-60">
               Espace sécurisé
             </p>
             <h2 className="mt-3 text-2xl font-semibold tracking-[-0.02em] text-night-80">Connexion</h2>
@@ -133,7 +133,7 @@ export function AdminLoginPage() {
                 {error}
               </p>
             ) : null}
-            <Button type="submit" variant="mauve" size="lg" className="mt-2 h-12 w-full" disabled={loading} showArrow>
+            <Button type="submit" variant="everest" size="lg" className="mt-2 h-12 w-full" disabled={loading} showArrow>
               {loading ? 'Connexion…' : 'Se connecter'}
             </Button>
           </form>

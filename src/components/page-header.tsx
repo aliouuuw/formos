@@ -28,7 +28,7 @@ export function PageHeader({
   className?: string
 }) {
   return (
-    <div className={cn('admin-masthead admin-on-ink pt-4 sm:pt-6', className)}>
+    <div className={cn('admin-masthead pt-4 sm:pt-6', className)}>
     <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
       <div className="min-w-0 max-w-2xl space-y-2">
         {breadcrumbs && breadcrumbs.length > 0 ? (

@@ -305,7 +305,7 @@ export function AdminFrameBar({
     'inline-flex size-8 items-center justify-center rounded-full text-[var(--muted)] transition-colors hover:bg-[var(--default)] hover:text-[var(--foreground)] focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[var(--focus)]'
 
   return (
-    <div className="admin-on-ink admin-frame-bar inline-flex max-w-full items-center gap-0.5 rounded-full p-0.5">
+    <div className="admin-frame-bar inline-flex max-w-full items-center gap-0.5 rounded-full p-0.5">
       <button type="button" className={cn(toggleClass, 'lg:hidden')} onClick={onOpenMobile} aria-label="Ouvrir la navigation">
         <Icon icon={Menu01Icon} size={17} />
       </button>

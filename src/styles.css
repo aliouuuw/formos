@@ -518,10 +518,10 @@ pre code {
     0 18px 40px -18px rgba(4, 20, 18, 0.65);
 }
 
-/* Main-frame toolbar: reads on the green band and on ivory pages alike */
+/* Main-frame toolbar: a quiet white chip on the ivory canvas */
 .admin-frame-bar {
-  background: #133430;
-  border: 1px solid rgba(250, 248, 244, 0.1);
+  background: var(--pure-white);
+  border: 1px solid var(--everest-green-10);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -530,40 +530,13 @@ pre code {
   }
 }
 
-/*
- * Masthead: the page head sits on an Everest-green band that joins the rail
- * and continues under the top of the first sheet, so the list rises out of it.
- */
+/* Masthead: the page head sits on the ivory canvas; only the rail carries green */
 .admin-masthead {
-  --masthead-overlap: 3.25rem;
   position: relative;
-  padding-bottom: 0.25rem;
-}
-
-.admin-masthead::before {
-  content: '';
-  position: absolute;
-  z-index: -1;
-  top: -40rem;
-  right: calc(50% - 50vw);
-  bottom: calc(-1.5rem - var(--masthead-overlap));
-  left: calc(50% - 50vw);
-  background: #0e2826;
-}
-
-.admin-masthead + * {
-  position: relative;
-  border-color: transparent;
-  box-shadow:
-    0 1px 2px rgba(4, 20, 18, 0.1),
-    0 22px 44px -28px rgba(4, 20, 18, 0.55);
+  padding-bottom: 1.5rem;
 }
 
 @media (max-width: 639px) {
-  .admin-masthead {
-    --masthead-overlap: 2rem;
-  }
-
   .admin-figure-value {
     font-size: 1.375rem;
   }
@@ -575,13 +548,13 @@ pre code {
   align-items: baseline;
   gap: 0.45rem;
   font-variant-numeric: tabular-nums;
-  color: rgba(250, 248, 244, 0.72);
+  color: var(--text-secondary);
   font-size: 0.8125rem;
   line-height: 1.2;
 }
 
 .admin-figure-value {
-  color: #faf8f4;
+  color: var(--everest-green);
   font-size: 1.625rem;
   font-weight: 600;
   letter-spacing: -0.02em;
@@ -589,7 +562,7 @@ pre code {
 }
 
 .admin-figure[data-tone='alert'] .admin-figure-value {
-  color: #e2bd73;
+  color: var(--gold-cta-hover);
 }
 
 button.admin-figure {
@@ -604,16 +577,16 @@ button.admin-figure {
 }
 
 button.admin-figure:hover {
-  background: rgba(250, 248, 244, 0.07);
+  background: var(--everest-green-05);
 }
 
 button.admin-figure[aria-pressed='true'] {
-  background: rgba(250, 248, 244, 0.1);
-  border-color: rgba(250, 248, 244, 0.24);
+  background: var(--pure-white);
+  border-color: var(--everest-green-15);
 }
 
 button.admin-figure:focus-visible {
-  outline: 2px solid #dcb46a;
+  outline: 2px solid var(--everest-green-40);
   outline-offset: 2px;
 }
 
@@ -1117,18 +1090,7 @@ a,
 .login-brand {
   color: var(--white-smoke);
   background:
-    radial-gradient(circle at 22% 8%, rgba(255, 255, 255, 0.09), transparent 24rem),
-    radial-gradient(circle at 90% 100%, rgba(203, 152, 36, 0.07), transparent 28rem),
-    linear-gradient(155deg, #431d4a 0%, #2e1235 40%, #190c1e 100%);
-}
-
-.login-brand::before {
-  content: '';
-  position: absolute;
-  inset: 1.25rem;
-  border: 1px solid rgba(255, 255, 255, 0.07);
-  border-radius: 1.25rem;
-  pointer-events: none;
+    #0e2826;
 }
 
 .login-monogram {
@@ -1150,30 +1112,18 @@ a,
 }
 
 .login-form-side {
-  background:
-    linear-gradient(rgba(70, 29, 76, 0.02) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(70, 29, 76, 0.02) 1px, transparent 1px),
-    var(--summit-ivory);
-  background-size: 3.5rem 3.5rem;
-}
-
-.login-form-side::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: radial-gradient(ellipse at center, var(--summit-ivory) 0%, transparent 70%);
-  pointer-events: none;
+  background: var(--summit-ivory);
 }
 
 .login-card {
   position: relative;
-  border: 1px solid rgba(70, 29, 76, 0.1);
+  border: 1px solid rgba(14, 40, 38, 0.1);
   border-radius: 1.75rem;
   background: var(--pure-white);
   padding: clamp(1.75rem, 4vw, 2.5rem);
   box-shadow:
     0 1px 0 rgba(255, 255, 255, 0.9) inset,
-    0 24px 70px rgba(28, 20, 29, 0.07);
+    0 24px 70px rgba(14, 40, 38, 0.07);
 }
 
 .login-label {
@@ -1188,11 +1138,11 @@ a,
   position: relative;
   display: flex;
   align-items: center;
-  border: 1px solid rgba(70, 29, 76, 0.13);
+  border: 1px solid rgba(14, 40, 38, 0.13);
   border-radius: 1rem;
   color: var(--night-40);
   background: rgba(255, 255, 255, 0.55);
-  box-shadow: 0 1px 2px rgba(28, 20, 29, 0.03);
+  box-shadow: 0 1px 2px rgba(14, 40, 38, 0.03);
   transition:
     border-color 180ms ease,
     box-shadow 180ms ease,
@@ -1200,12 +1150,12 @@ a,
 }
 
 .login-field:focus-within {
-  border-color: rgba(70, 29, 76, 0.42);
-  color: var(--mauve);
+  border-color: rgba(14, 40, 38, 0.42);
+  color: var(--everest-green);
   background: rgba(255, 255, 255, 0.92);
   box-shadow:
-    0 0 0 3px rgba(70, 29, 76, 0.06),
-    0 10px 28px rgba(28, 20, 29, 0.05);
+    0 0 0 3px rgba(14, 40, 38, 0.06),
+    0 10px 28px rgba(14, 40, 38, 0.05);
 }
 
 .login-field > svg {
@@ -1232,16 +1182,12 @@ a,
 
 .login-password-toggle:hover,
 .login-password-toggle:focus-visible {
-  color: var(--mauve);
-  background: var(--mauve-05);
+  color: var(--everest-green);
+  background: var(--everest-green-05);
   outline: none;
 }
 
 @media (max-width: 1023px) {
-  .login-brand::before {
-    inset: 0.75rem;
-  }
-
   .login-form-side {
     background-size: 2.5rem 2.5rem;
   }
