@@ -560,7 +560,7 @@ function LeadsPage() {
         actions={
           <div className="flex flex-wrap items-center gap-2">
             <Button
-              variant="default"
+              variant="secondary"
               size="sm"
               disabled={exporting || total === 0}
               onClick={() => void handleExport()}

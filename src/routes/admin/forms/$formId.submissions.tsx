@@ -65,7 +65,7 @@ function SubmissionsPage() {
               </Button>
             </Link>
             <Button
-              variant="default"
+              variant="secondary"
               size="sm"
               onClick={handleExport}
               disabled={submissions.length === 0 || exportQuery.isFetching}
