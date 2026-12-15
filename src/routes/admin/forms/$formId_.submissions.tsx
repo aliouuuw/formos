@@ -15,7 +15,7 @@ import {
 } from '#/components/ui/table'
 import { orpc } from '#/orpc/client'
 
-export const Route = createFileRoute('/admin/forms/$formId/submissions')({
+export const Route = createFileRoute('/admin/forms/$formId_/submissions')({
   component: SubmissionsPage,
 })
 

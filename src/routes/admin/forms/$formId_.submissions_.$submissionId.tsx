@@ -11,7 +11,7 @@ import { Panel, PanelBody, PanelHeader } from '#/components/ui/panel'
 import { BULLETIN_FIELD_IDS, isBulletinFormSlug } from '#/lib/ipo-bulletin'
 import { orpc } from '#/orpc/client'
 
-export const Route = createFileRoute('/admin/forms/$formId/submissions/$submissionId')({
+export const Route = createFileRoute('/admin/forms/$formId_/submissions_/$submissionId')({
   component: SubmissionDetailPage,
 })
 
