@@ -24,6 +24,7 @@
     "db:pull": "drizzle-kit pull",
     "db:studio": "drizzle-kit studio",
     "db:seed": "bun run scripts/seed.ts",
+    "db:seed:local": "dotenv -e .env.local -- bun run scripts/seed.ts",
     "db:seed:ipo": "SEED_DEMO_FORM=false bun run scripts/seed.ts",
     "ipo:guide-pdf": "bun run scripts/generate-ipo-guide-pdf.ts",
     "embed-bulletin": "bun run scripts/embed-bulletin-template.ts"
