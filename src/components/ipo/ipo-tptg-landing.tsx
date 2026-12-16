@@ -334,9 +334,9 @@ export function IpoTptgLanding() {
       <main>
         <section className="relative overflow-hidden bg-everest-green text-white">
           <img
-            src="/campaign/ipo-hero-summit.jpg"
+            src="/campaign/ape-tptg-togo-cover.webp"
             alt=""
-            className="absolute inset-0 h-full w-full object-cover object-[50%_30%] opacity-45 lg:w-[66%] lg:[mask-image:linear-gradient(to_right,#000_55%,transparent)]"
+            className="absolute inset-0 h-full w-full object-cover object-[55%_20%] opacity-45 lg:w-[66%] lg:[mask-image:linear-gradient(to_right,#000_60%,transparent)]"
           />
           <div className="absolute inset-0 bg-linear-to-b from-everest-green/70 via-everest-green/55 to-everest-green lg:bg-linear-to-r lg:from-everest-green/80 lg:via-everest-green/50 lg:to-everest-green" />
 
